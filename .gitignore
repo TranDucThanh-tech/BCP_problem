@@ -1,0 +1,57 @@
+# --- Python ---
+# Thư mục chứa các file bytecode được Python biên dịch sẵn
+__pycache__/
+*.py[cod]
+*$py.class
+
+# --- Môi trường ảo (Virtual Environments) ---
+# Thường đặt tên là venv, env, .venv...
+venv/
+ENV/
+env/
+.venv/
+
+# --- Biến môi trường và cấu hình cá nhân ---
+.env
+*.log
+
+# --- Thư mục đóng gói và phân phối (Build / Distribution) ---
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# --- Công cụ kiểm thử (Testing / Coverage) ---
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+ion/
+
+# --- IDE và Trình soạn thảo (VS Code, PyCharm, v.v.) ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
