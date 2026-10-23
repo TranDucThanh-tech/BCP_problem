@@ -1,0 +1,25 @@
+version: 1
+
+input:
+  path: ../examples/basic.json
+  format: json
+
+solver_defaults:
+  family: cnf
+  strategy: incremental
+  ub: 10
+  lb: 1
+  sat: cadical153
+
+output:
+  format: json
+  path: ../results/results.json
+  include_model: true
+
+execution:
+  mode: sequential
+  fail_fast: false
+
+runs:
+  - name: sequential-counter-incremental
+    encoder: sequential_counter

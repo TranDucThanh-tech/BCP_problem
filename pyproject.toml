@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bcp-problem"
+version = "0.1.0"
+description = "BCP SAT Solver"
+requires-python = ">=3.8"
+dependencies = [
+    "PyYAML>=6.0",
+    "python-sat>=0.1.8.dev1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

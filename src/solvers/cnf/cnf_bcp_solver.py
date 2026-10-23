@@ -1,8 +1,8 @@
-from src.solvers.bcp_solver import BCMSolver
+from src.solvers.bcp_solver import BCPSolver
 
 
-class CnfBCPSolver(BCMSolver):
-    """Nhóm solver dùng encoder CNF."""
+class CnfBCPSolver(BCPSolver):
+    """Group of solvers using CNF encodings."""
 
     def __init__(self, graph, ub: int, lb: int = 1, *,
                  encoder_name: str, sat_solver_name: str = "cadical153"):

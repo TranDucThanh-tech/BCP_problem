@@ -1,0 +1,31 @@
+{
+  "experiment": {
+    "input": "examples/basic.json",
+    "run_count": 1
+  },
+  "results": [
+    {
+      "name": "sequential-counter-incremental",
+      "family": "cnf",
+      "strategy": "incremental",
+      "encoder": "sequential_counter",
+      "sat": "cadical153",
+      "ub": 10,
+      "lb": 1,
+      "status": "SAT",
+      "span": 2,
+      "ends": {
+        "1": 1,
+        "2": 2,
+        "3": 1
+      },
+      "proven_optimal": true,
+      "runtime_seconds": 0.00036263465881347656,
+      "validation": {
+        "valid": true,
+        "message": "OK"
+      },
+      "error": null
+    }
+  ]
+}
