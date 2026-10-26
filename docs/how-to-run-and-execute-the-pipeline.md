@@ -1,61 +1,128 @@
-# How to run/execute the whole pipeline (current state)
+# How to run/execute the whole pipeline
 
-This is based strictly on checked-in source. **There is currently no supported application entry point, CLI, input parser, dependency manifest, or tests.** The pipeline described below is the intended architecture; several blockers must be fixed before it runs end-to-end.
+## Current status
+The pipeline is now runnable via YAML-driven CLI entry point. Core infrastructure has been fixed/implemented.
 
-## Intended end-to-end flow
-1. Read input and construct a `Graph` with valid vertices/edges
-2. Choose `ub` and `lb`, validate problem input
-3. Import/register solver family, strategy, encoder (registries populate on decorator import)
-4. Build solver via `SolverFamilyFactory.create(family, strategy, graph, ub, lb, args)`
-5. Call `solver.run()` -> `SolveResult(span, ends, proven_optimal)`
-6. Validate returned assignment with `bcp_validator` (if/when implemented)
-7. Report assignment, span, proof status, timing in consistent format
+### Implemented components
+- **Entry point**: `src/main.py` - YAML-driven CLI with single-run and experiment mode
+- **Graph/Vertex/Edge**: All implemented
+- **BCPProblem**: Implemented
+- **Solvers**: `BCPSolver`, `CnfBCPSolver`, `IterativeBCMSolver`, `IncrementalBCPSolver` (registered as `incremental`)
+- **Encoders**: `BCPSequentialCounterEncoder` registered as `sequential_counter` (only this one implemented)
+- **Factories/Registries**: All implemented and working
+- **Validator**: Basic `BCPValidator` implemented
+- **Dependencies**: `requirements.txt`, `pyproject.toml` added with `PyYAML` and `python-sat`
 
-## Factories and arguments (as written)
-- `SolverFamilyFactory` (from `src/solvers/family.py`) is a `Registry` of families; `create(family, strategy, graph, ub, lb, args)` calls `family_class.create(...)`
-- `CnfFamily` registered as `"cnf"` adds args via `add_arguments(parser)`: adds `--encoder` (default `sequential_counter`) and `--sat` (default `cadical153`, PySAT engine). `create` passes `encoder_name=args.encoder, sat_solver_name=args.sat` to `CnfSolverFactory.create(...)`
-- `CnfSolverFactory` (Registry) creates strategy instances: `get(strategy)(graph, ub, lb, encoder_name=..., sat_solver_name=...)`
-- `BCPEncoderFactory` (from `src/encoders/bcp_problem/bcp_encoder_factory.py`) creates encoder with `create(name, bcp_problem)` where `BCPProblem(graph, span)`
+### What's missing/not implemented
+- **BCP Encoders**: `bcp_order_encoder.py`, `bcp_pairwise_encoder.py`, `bcp_ladder_encoder.py` are empty - need implementation if used
+- **Other solver strategies**: Only `incremental` strategy implemented under CNF family
+- **Advanced features**: Parallel execution not implemented (sequential only)
 
-## Current blockers
-- No CLI/entry point (no `main.py`, no `__main__`, no argparse wiring)
-- No input format/parser, no examples
-- `src/bcp/bcp_validator.py` empty
-- BCP encoder implementations under `src/encoders/bcp_problem/` are empty
-- `src/solvers/cnf/cnf_bcp_solver.py` imports/subclasses `BCMSolver` (should align with `BCPSolver`)
-- `src/solvers/cnf/incremental_bcp_solver.py` imports `BCMEncoderFactory` (should be `BCPEncoderFactory`) and constructs with `BCMProblem` (likely `BCPProblem`)
-- `src/graph/vertex.py` contains `Graph` code (circular/import issues); `Vertex` class not defined as expected
-- PySAT imported by incremental solver but not declared as dependency
+## Installation
+```bash
+pip install -r requirements.txt
+# or
+pip install .
+```
 
-## What needs to be done to run
-1. Fix blockers above (at minimum make imports consistent and have a working Vertex/Graph)
-2. Implement at least one BCP encoder (or smallest correct one) and `bcp_validator`
-3. Add dependency manifest (e.g. `requirements.txt`/`pyproject.toml`) declaring `python-sat` (PySAT) if using incremental solver
-4. Add entry point (e.g. `src/main.py`) with argparse: input, `--family`, `--strategy`, `--ub`, `--lb`, `--encoder`, `--sat`, output format
-5. Define input schema (JSON suggested), parse to `Graph`/`BCPProblem`, ensure decorators imported to populate registries
-6. Run through factories, call `run()`, validate, output JSON + exit codes, handle cleanup
+## Usage
 
-## Suggested (illustrative) usage once implemented
+### Single run via YAML config
+```bash
+python -m src.main --config configs/default.yaml
+```
+
+### With CLI overrides
 ```bash
 python -m src.main \
-  --input examples/basic.json \
-  --family cnf \
-  --strategy incremental \
-  --encoder sequential_counter \
-  --sat cadical153 \
-  --ub 10 \
-  --lb 1
+  --config configs/default.yaml \
+  --input examples/another.json \
+  --output results/another.json
 ```
-Names must match actual registered names; verify via registries after imports. Output should include status/span/ends/proven_optimal/runtime/validation as appropriate.
 
-## Quick inspection commands
+### From repository root
+All paths in configs are resolved relative to config file location.
+
+## Configuration
+
+### Schema
+See `configs/default.yaml` and `configs/experiment.yaml` for examples.
+
+Key fields:
+- `input.path`, `input.format` (json supported)
+- `solver_defaults`: `family`, `strategy`, `ub`, `lb`, `sat`
+- `runs[]`: per-run overrides with `name`, `encoder`, etc. (inherits from defaults)
+- `output`: `format` (json), `path` (optional), `include_model`
+- `execution`: `mode` (sequential), `fail_fast` (bool)
+- `version`: config version
+
+### Precedence
+CLI overrides > YAML values > documented defaults
+
+## Input format (JSON)
+```json
+{
+  "vertices": [
+    {"id": 1, "weight": 1}
+  ],
+  "edges": [
+    {"u": 1, "v": 2, "weight": 1}
+  ],
+  "span": 5
+}
+```
+
+## Output format (JSON)
+```json
+{
+  "experiment": {
+    "input": "...",
+    "run_count": 1
+  },
+  "results": [
+    {
+      "name": "...",
+      "family": "cnf",
+      "strategy": "incremental",
+      "encoder": "sequential_counter",
+      "sat": "cadical153",
+      "ub": 10,
+      "lb": 1,
+      "status": "SAT|UNSAT|ERROR|INVALID",
+      "span": 2,
+      "ends": {"1": 1, "2": 2},
+      "proven_optimal": true,
+      "runtime_seconds": 0.0003,
+      "validation": {"valid": true, "message": "OK"},
+      "error": null
+    }
+  ]
+}
+```
+
+## Supported combinations (currently working)
+- **Family**: `cnf` (registered)
+- **Strategy**: `incremental` (registered under CNF)
+- **Encoders**: `sequential_counter` (working). Others need implementation.
+- **SAT backends**: Any supported by PySAT (default `cadical153`)
+
+## End-to-end flow
+1. Load YAML config → merge CLI overrides → validate
+2. Load input JSON → build `Graph` with `Vertex`/`Edge` objects (fresh graph per run)
+3. Import modules to trigger registrations
+4. For each run: merge configs → create args with encoder/sat → `SolverFamilyFactory.create(family, strategy, graph, ub, lb, args)`
+5. Call `solver.run()` → get `SolveResult`
+6. Validate with `BCPValidator.validate()` → record results
+7. Write JSON output (atomic-ish), exit with appropriate code
+
+## Exit codes
+- `0`: All runs successful and validated
+- `1`: Errors or validation failures occurred
+- `2`: Configuration/input errors
+
+## Testing
+Example test run:
 ```bash
-# See structure
-find src -name "*.py" | sort
-
-# Check factories/registries
-grep -rn "@.*register" src
-
-# Look up solver/encoder classes
-grep -rn "^class .*Solver\|^class .*Encoder" src
+cd /home/guts/P2/BCP_problem
+PYTHONPATH=/home/guts/P2/BCP_problem:/home/guts/P2/BCP_problem/src python3 -m src.main --config configs/default.yaml
 ```
