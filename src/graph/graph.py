@@ -15,18 +15,14 @@ class Graph:
 
     def add_vertex(self, vertex: Vertex) -> None:
         if vertex.id in self._vertices:
-            raise ValueError(
-                f"Vertex {vertex.id} already exists."
-            )
+            raise ValueError(f"Vertex {vertex.id} already exists.")
 
         self._vertices[vertex.id] = vertex
         self._adjacency[vertex.id] = []
 
     def add_edge(self, u_id: int, v_id: int, weight: int) -> None:
         if u_id == v_id:
-            raise ValueError(
-                "Self-loops are not supported by add_edge()."
-            )
+            raise ValueError("Self-loops are not supported by add_edge().")
 
         if u_id not in self._vertices:
             raise ValueError(f"Vertex {u_id} does not exist.")
@@ -57,9 +53,7 @@ class Graph:
 
     def get_adjacent_edges(self, vertex_id: int) -> list[Edge]:
         if vertex_id not in self._vertices:
-            raise ValueError(
-                f"Vertex {vertex_id} does not exist."
-            )
+            raise ValueError(f"Vertex {vertex_id} does not exist.")
 
         return list(self._adjacency[vertex_id])
 
@@ -80,14 +74,11 @@ class Graph:
     def get_edge_count(self) -> int:
         return len(self._edges)
 
-    def get_max_vertex_weight(self) -> int:
-        if not self._vertices:
+    def get_max_edge_weight(self) -> int:
+        if not self._edges:
             return 0
 
-        return max(
-            vertex.weight
-            for vertex in self._vertices.values()
-        )
+        return max(edge.weight for edge in self._edges)
 
     def __repr__(self) -> str:
         return (

@@ -1,0 +1,4 @@
+instance,V,E,LB,UB,solver,span,cpu,wall,status,error
+GEOM50b.col,50,249,10,44,cnf:incremental:encoder=ladder,35,0.101804463,0.10129390399924887,optimal,
+GEOM50b.col,50,249,10,44,cnf:incremental:encoder=sequential_counter,35,0.15569678,0.15512722999847028,optimal,
+GEOM50b.col,50,249,10,44,cnf:incremental:encoder=order,35,0.250403826,0.2555986320003285,optimal,

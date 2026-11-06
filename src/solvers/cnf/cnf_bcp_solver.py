@@ -1,7 +1,7 @@
-from src.solvers.bcp_solver import BCMSolver
+from src.solvers.bcp_solver import BCPSolver
 
 
-class CnfBCPSolver(BCMSolver):
+class CnfBCPSolver(BCPSolver):
     """Nhóm solver dùng encoder CNF."""
 
     def __init__(self, graph, ub: int, lb: int = 1, *,

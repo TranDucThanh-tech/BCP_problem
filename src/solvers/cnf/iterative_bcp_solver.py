@@ -4,12 +4,12 @@ from src.solvers.bcp_solver import SolveResult
 from src.solvers.cnf.cnf_bcp_solver import CnfBCPSolver
 
 
-class IterativeBCMSolver(CnfBCPSolver):
+class IterativeBCPSolver(CnfBCPSolver):
     """Template method: vòng lặp giảm K viết một lần."""
 
     @abstractmethod
     def solve_with_span_at_most(self, k: int) -> dict[int, int] | None:
-        """Màu cuối của từng đỉnh nếu có nghiệm span <= k, ngược lại None."""
+        """Màu của từng đỉnh nếu có nghiệm span <= k, ngược lại None."""
 
     def prepare(self) -> None: ...
     def close(self) -> None: ...
@@ -17,7 +17,7 @@ class IterativeBCMSolver(CnfBCPSolver):
     def run(self) -> SolveResult:
         try:
             self.prepare()
-        except ValueError:                       # UB < weight của một đỉnh
+        except ValueError:                       # encoder báo UB không hợp lệ
             self.close()
             return SolveResult(None, None)
 
@@ -29,6 +29,12 @@ class IterativeBCMSolver(CnfBCPSolver):
                     return SolveResult(best_span, best_ends,
                                        proven_optimal=best_span is not None)
                 best_span, best_ends = max(ends.values()), ends
+
+                # benchmark gắn on_improve để giữ lời giải tốt nhất khi timeout
+                on_improve = getattr(self, "on_improve", None)
+                if on_improve:
+                    on_improve(best_span, best_ends)
+
                 k = best_span - 1
             return SolveResult(best_span, best_ends, proven_optimal=True)
         finally:
