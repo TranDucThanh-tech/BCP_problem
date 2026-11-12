@@ -1,0 +1,2 @@
+instance,V,E,LB,UB,solver,span,vars,clauses,cpu,wall,status,error
+GEOM120a.col,120,1434,10,110,cnf:incremental:encoder=order,82,13080,170700,460.66706905899997,458.9724412360001,optimal,

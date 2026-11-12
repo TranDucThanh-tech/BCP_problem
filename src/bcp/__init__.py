@@ -2,4 +2,6 @@
 
 from .bcp_problem import BCPProblem
 
-__all__ = ["BCPProblem"]
+__all__ = ["BCPProblem",
+           "twin_classes"
+           ]

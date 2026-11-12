@@ -39,3 +39,9 @@ class BCPEncoder(ABC):
     def encode_bound_constraint(self) -> list[list[int]]:
         """Clause phụ trợ cho span bound (độc lập với K). Mặc định không có."""
         return []
+
+    def number_of_clauses(self) -> int:
+        return len(self.encode())
+
+    def number_of_variables(self) -> int:
+        return self.vm.number_of_variables()

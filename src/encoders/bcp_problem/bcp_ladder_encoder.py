@@ -5,71 +5,118 @@ from src.encoders.bcp_problem.bcp_encoder_factory import BCPEncoderFactory
 
 @BCPEncoderFactory.register("ladder")
 class BCPLadderEncoder(BCPEncoder):
-    """Ladder encoding thuần cho BCP, chỉ dùng biến S_{v,c} = [nhãn của v >= c], c = 2..span.
+    """Ladder encoding cho BCP, biến S_{v,c} = [nhãn của v >= c], c = 2..span.
 
     Ràng buộc đỉnh: S_{v,c+1} -> S_{v,c}. Nhãn của v = 1 + số biến S_{v,c} đúng.
     Cửa sổ [a, b]: OR(window[a,b]) = S_a ∧ ¬S_{b+1}   (S_1 luôn đúng, S_{span+1} luôn sai).
     Ràng buộc khoảng cách |f(u) - f(v)| >= w: với mọi cửa sổ [i, i+w-1],
     u và v không được cùng có nhãn trong cửa sổ đó.
+
+    Khác bản cũ:
+      * Biến chọn span L_k = [mọi nhãn <= k]; span_assumptions(k) chỉ còn 1 literal.
+      * Phá đối xứng đảo ngược bằng thứ tự f(u) + w <= f(v) trên cạnh nặng nhất
+        (đúng với mọi k, không phụ thuộc span = UB).
+      * Bỏ khối "thu hẹp miền" (cửa sổ rỗng khi span >= 2w, tức hầu như luôn rỗng).
+      * Bỏ qua cạnh khuyên u == v.
+      * Tùy chọn use_direction_vars: mã hóa cạnh bằng biến hướng d_uv (mệnh đề 3 literal).
     """
 
     def __init__(self, bcp_problem: BCPProblem):
         super().__init__(bcp_problem)
         self.graph = bcp_problem.get_graph()
         self.span = bcp_problem.get_span()
+        self._edges_cache: list[tuple[int, int, int]] | None = None
 
     # ------------------------------------------------------------------ vertices
     def encode_vertex_constraint(self) -> list[list[int]]:
-        """Chuỗi ladder: S_{v,c+1} -> S_{v,c}. Không còn biến X hay biến phụ."""
+        """Chuỗi ladder S_{v,c+1} -> S_{v,c} và biến chọn span L_k -> ¬S_{v,k+1}."""
         clauses: list[list[int]] = []
-        for vertex in self.graph.get_vertices():
+        vertices = list(self.graph.get_vertices())
+
+        for vertex in vertices:
             for c in range(2, self.span):
                 clauses.append([-self.ge(vertex.id, c + 1), self.ge(vertex.id, c)])
+
+        # L_k đúng  =>  mọi đỉnh có nhãn <= k.  Chỉ cần chiều L_k -> ..., vì L_k chỉ
+        # xuất hiện như assumption. Chuỗi ladder lo phần các k lớn hơn.
+        for k in range(1, self.span):
+            for vertex in vertices:
+                clauses.append([-self.span_lit(k), self.le(vertex.id, k)])
         return clauses
 
     # ------------------------------------------------------------------ edges
     def _unique_edges(self) -> list[tuple[int, int, int]]:
-        """Gộp cạnh trùng / cạnh hai chiều (u,v) và (v,u), giữ trọng số lớn nhất."""
+        """Gộp cạnh trùng / hai chiều, bỏ cạnh khuyên và trọng số <= 0; giữ trọng số lớn nhất."""
+        if self._edges_cache is not None:
+            return self._edges_cache
         best: dict[tuple[int, int], int] = {}
         for edge in self.graph.get_edges():
             if edge.weight <= 0:                          # |f(u)-f(v)| >= 0 luôn đúng
                 continue
+            if edge.u.id == edge.v.id:                    # cạnh khuyên (trọng số đỉnh), bỏ qua
+                continue
             key = (min(edge.u.id, edge.v.id), max(edge.u.id, edge.v.id))
             best[key] = max(best.get(key, 0), edge.weight)
-        return [(a, b, w) for (a, b), w in best.items()]
+        self._edges_cache = [(a, b, w) for (a, b), w in best.items()]
+        return self._edges_cache
 
     def encode_distance_constraint(self) -> list[list[int]]:
         clauses: list[list[int]] = []
-        max_weight: dict[int, int] = {}                   # trọng số lớn nhất kề với mỗi đỉnh
-
         for u, v, w in self._unique_edges():
-            max_weight[u] = max(max_weight.get(u, 0), w)
-            max_weight[v] = max(max_weight.get(v, 0), w)
-
+            # Cửa sổ bắt đầu sau span-w+1 là tập con của cửa sổ cuối, nên dư thừa.
             for start in range(1, max(self.span - w + 1, 1) + 1):
                 end = start + w - 1
                 c1 = self.window_clause(u, start, end)
                 c2 = self.window_clause(v, start, end)
                 if c1 is not None and c2 is not None:
                     clauses.append(c1 + c2)
+        return clauses
 
-        # Thu hẹp miền: đỉnh có cạnh trọng số w chỉ nhận nhãn <= span-w hoặc >= w+1,
-        # tức cấm cửa sổ [span-w+1, w]. Dư thừa về logic nhưng giúp propagate.
-        for vid, w in max_weight.items():
-            clause = self.window_clause(vid, self.span - w + 1, w)
-            if clause is not None:
-                clauses.append(clause)
+
+    def _order_clauses(self, u: int, v: int, w: int) -> list[list[int]]:
+        """Mệnh đề cho f(v) >= f(u) + w.
+
+        Với c = nhãn của u: S_{u,c} -> S_{v,c+w}. S_{u,1} luôn đúng nên c = 1 cho mệnh đề đơn;
+        nếu c + w > span thì S_{u,c} phải sai.
+        """
+        clauses: list[list[int]] = []
+
+        if 1 + w <= self.span:
+            clauses.append([self.ge(v, 1 + w)])
+        else:
+            clauses.append([])                            # f(u) >= 1 luôn đúng nên vô nghiệm
+
+        for c in range(2, self.span + 1):
+            if c + w <= self.span:
+                clauses.append([-self.ge(u, c), self.ge(v, c + w)])
+            else:
+                clauses.append([-self.ge(u, c)])
         return clauses
 
     # ------------------------------------------------------------------ symmetry
     def encode_symmetry_breaking(self) -> list[list[int]]:
-        """Có ít nhất một đỉnh nhãn 1 (dịch cả lời giải xuống vẫn hợp lệ).
+        """Phá đối xứng tịnh tiến + đảo ngược. Cả hai đúng với mọi k.
 
-        Đúng với mọi k trong span_assumptions.
+        1) Ít nhất một đỉnh nhãn 1 (tịnh tiến).
+        2) Cạnh (u, v, w) nặng nhất: f(u) + w <= f(v).
+           Đảo f -> (M+1) - f với M = nhãn lớn nhất giữ nguyên min = 1, max = M và hoán đổi
+           thứ tự f(u), f(v) (khác nhau vì w >= 1), nên mỗi lớp đối xứng còn đúng 1 nghiệm.
         """
         if self.span < 2:
             return []
-        return [[-self.ge(v.id, 2) for v in self.graph.get_vertices()]]
+
+        clauses: list[list[int]] = [[-self.ge(v.id, 2) for v in self.graph.get_vertices()]]
+
+        edges = self._unique_edges()
+        if edges:
+            degree: dict[int, int] = {}
+            for a, b, _ in edges:
+                degree[a] = degree.get(a, 0) + 1
+                degree[b] = degree.get(b, 0) + 1
+            # Nặng nhất; hòa thì tổng bậc hai đầu lớn nhất (propagate nhiều hơn); hòa nữa thì id nhỏ.
+            u, v, w = max(edges, key=lambda e: (e[2], degree[e[0]] + degree[e[1]], -e[0], -e[1]))
+            clauses.extend(self._order_clauses(u, v, w))
+        return clauses
 
     # ------------------------------------------------------------------ window
     def window_clause(self, vertex_id: int, start_label: int, end_label: int) -> list[int] | None:
@@ -91,12 +138,12 @@ class BCPLadderEncoder(BCPEncoder):
 
     # ------------------------------------------------------------------ incremental
     def span_assumptions(self, k: int) -> list[int] | None:
-        """span <= k  <=>  mọi đỉnh có nhãn <= k."""
+        """span <= k  <=>  L_k (một literal duy nhất)."""
         if k >= self.span:
             return []                     # không cần ràng buộc thêm
         if k < 1:
             return None                   # không có nhãn nào <= k
-        return [self.le(v.id, k) for v in self.graph.get_vertices()]
+        return [self.span_lit(k)]
 
     def decode_ends(self, model: set[int]) -> dict[int, int]:
         """Nhãn = 1 + số biến S_{v,c} đúng (chuỗi ladder đảm bảo S đơn điệu)."""
@@ -115,3 +162,9 @@ class BCPLadderEncoder(BCPEncoder):
     def le(self, vertex_id: int, label: int) -> int:
         """[nhãn <= label] = ¬S_{v,label+1}, hợp lệ với 1 <= label <= span-1."""
         return -self.ge(vertex_id, label + 1)
+
+    def span_lit(self, k: int) -> int:
+        """L_k = [mọi nhãn <= k], hợp lệ với 1 <= k <= span-1."""
+        if not 1 <= k <= self.span - 1:
+            raise ValueError(f"L_{k} không phải biến (hợp lệ 1..{self.span - 1})")
+        return self.get_var(("L", k))

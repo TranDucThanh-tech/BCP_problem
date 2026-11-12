@@ -87,13 +87,29 @@ class BCPSequentialCounterEncoder(BCPEncoder):
 
     # ------------------------------------------------------------------ symmetry
     def encode_symmetry_breaking(self) -> list[list[int]]:
-        """Có ít nhất một đỉnh nhãn 1 (dịch cả lời giải xuống vẫn hợp lệ).
+        """Phá đối xứng tịnh tiến + đảo ngược.
+
+        1) Ít nhất một đỉnh nhãn 1 (tịnh tiến).
+        2) Đỉnh bậc cao nhất có nhãn <= ceil(span/2) (đảo ngược).
 
         Gọi sau encode_vertex_constraint. Đúng với mọi k trong span_assumptions.
         """
         if self.span < 2:
             return []
-        return [[self._le(v.id, 1) for v in self.bcp_problem.get_graph().get_vertices()]]
+
+        graph = self.bcp_problem.get_graph()
+        clauses: list[list[int]] = [[self._le(v.id, 1) for v in graph.get_vertices()]]
+
+        degree: dict[int, int] = {}
+        for a, b, _ in self._unique_edges():
+            degree[a] = degree.get(a, 0) + 1
+            degree[b] = degree.get(b, 0) + 1
+
+        if degree:
+            anchor = max(degree, key=lambda x: (degree[x], -x))   # bậc lớn nhất, hòa thì id nhỏ
+            clauses.append([self._le(anchor, (self.span + 1) // 2)])
+
+        return clauses
 
     # ------------------------------------------------------------------ incremental
     def span_assumptions(self, k: int) -> list[int] | None:
