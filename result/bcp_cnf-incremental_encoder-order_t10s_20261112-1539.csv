@@ -1,2 +1,0 @@
-instance,V,E,LB,UB,solver,span,vars,clauses,cpu,wall,status,error
-GEOM120a.col,120,1434,10,110,cnf:incremental:encoder=order,84,13080,,,10.0,TIMEOUT,best-so-far (chưa chứng minh tối ưu)

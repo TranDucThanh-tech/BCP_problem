@@ -17,4 +17,5 @@ __all__ = [
     "BCPSequentialCounterEncoder",
     "BCPLadder2Encoder",
     "BCPOrderEncoder",
+    "BCPOrderDirEncoder",
 ]

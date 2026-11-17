@@ -1,2 +1,0 @@
-instance,V,E,LB,UB,solver,span,vars,clauses,cpu,wall,status,error
-GEOM120a.col,120,1434,10,110,cnf:incremental:encoder=ladder,82,13189,177485,91.668447883,91.36789603099999,optimal,
