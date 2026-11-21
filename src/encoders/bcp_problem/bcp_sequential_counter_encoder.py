@@ -20,6 +20,15 @@ class BCPSequentialCounterEncoder(BCPEncoder):
         self.prefix: dict[int, list[int]] = {}
         self.cardinality_encoder = SequentialCounterEncoder(self.vm)
 
+    def _ensure_prefix(self) -> None:
+        """Đảm bảo self.prefix đã được khởi tạo mà không phụ thuộc vào thứ tự gọi."""
+        if not self.prefix:
+            for vertex in self.bcp_problem.get_graph().get_vertices():
+                if vertex.id not in self.prefix:
+                    keys = [("X", vertex.id, c) for c in range(1, self.span + 1)]
+                    _, self.prefix[vertex.id] = \
+                        self.cardinality_encoder.encode_exactly_one_with_prefix(keys)
+
     # ------------------------------------------------------------------ vertices
     def encode_vertex_constraint(self) -> list[list[int]]:
         clauses: list[list[int]] = []
@@ -45,7 +54,7 @@ class BCPSequentialCounterEncoder(BCPEncoder):
         return [(a, b, w) for (a, b), w in best.items()]
 
     def encode_distance_constraint(self) -> list[list[int]]:
-        # Phải gọi sau encode_vertex_constraint (cần self.prefix)
+        self._ensure_prefix()
         span = self.span
         clauses: list[list[int]] = []
         edges = self._unique_edges()
@@ -90,24 +99,33 @@ class BCPSequentialCounterEncoder(BCPEncoder):
         """Phá đối xứng tịnh tiến + đảo ngược.
 
         1) Ít nhất một đỉnh nhãn 1 (tịnh tiến).
-        2) Đỉnh bậc cao nhất có nhãn <= ceil(span/2) (đảo ngược).
-
-        Gọi sau encode_vertex_constraint. Đúng với mọi k trong span_assumptions.
+        2) Cạnh (u, v, w) nặng nhất: f(u) + w <= f(v) (đảo ngược).
+           Đúng với mọi k, không phụ thuộc span = UB.
         """
         if self.span < 2:
             return []
 
+        self._ensure_prefix()
         graph = self.bcp_problem.get_graph()
         clauses: list[list[int]] = [[self._le(v.id, 1) for v in graph.get_vertices()]]
 
-        degree: dict[int, int] = {}
-        for a, b, _ in self._unique_edges():
-            degree[a] = degree.get(a, 0) + 1
-            degree[b] = degree.get(b, 0) + 1
+        edges = self._unique_edges()
+        if edges:
+            degree: dict[int, int] = {}
+            for a, b, _ in edges:
+                degree[a] = degree.get(a, 0) + 1
+                degree[b] = degree.get(b, 0) + 1
 
-        if degree:
-            anchor = max(degree, key=lambda x: (degree[x], -x))   # bậc lớn nhất, hòa thì id nhỏ
-            clauses.append([self._le(anchor, (self.span + 1) // 2)])
+            u, v, w = max(edges, key=lambda e: (e[2], degree[e[0]] + degree[e[1]], -e[0], -e[1]))
+            # f(v) >= f(u) + w:
+            # Với mỗi label l của u: X_{u,l} -> f(v) >= l + w
+            # f(v) >= l + w <=> NOT (f(v) <= l + w - 1) = NOT R_{v, l+w-1}
+            for label in range(1, self.span + 1):
+                cutoff = label + w - 1
+                if cutoff >= self.span:
+                    clauses.append([-self.get_var(("X", u, label))])
+                else:
+                    clauses.append([-self.get_var(("X", u, label)), -self._le(v, cutoff)])
 
         return clauses
 

@@ -9,10 +9,13 @@ class BCPEncoder(ABC):
         self.vm = VariableManager()
         self.cardinality_encoder = None  # Sẽ được thiết lập trong các lớp con
 
-    def encode(self) -> list[list[int]]:
+    def encode(self, include_symmetry_breaking: bool = True) -> list[list[int]]:
         clauses = []
         clauses.extend(self.encode_vertex_constraint())
         clauses.extend(self.encode_distance_constraint())
+        clauses.extend(self.encode_bound_constraint())
+        if include_symmetry_breaking:
+            clauses.extend(self.encode_symmetry_breaking())
         return clauses
 
     def get_var(self, key):
@@ -25,6 +28,10 @@ class BCPEncoder(ABC):
     @abstractmethod
     def encode_distance_constraint(self) -> list[list[int]]:
         pass
+
+    def encode_symmetry_breaking(self) -> list[list[int]]:
+        """Mệnh đề phá đối xứng (độc lập với K hoặc tương thích với assumption). Mặc định không có."""
+        return []
 
     @abstractmethod
     def span_assumptions(self, k: int) -> list[int] | None:
@@ -43,5 +50,17 @@ class BCPEncoder(ABC):
     def number_of_clauses(self) -> int:
         return len(self.encode())
 
+    def num_clauses(self) -> int:
+        return self.number_of_clauses()
+
     def number_of_variables(self) -> int:
-        return self.vm.number_of_variables()
+        return self.vm.num_variables()
+
+    def num_variables(self) -> int:
+        return self.vm.num_variables()
+
+    def get_statistics(self) -> dict[str, int]:
+        return {
+            "variables": self.num_variables(),
+            "clauses": self.num_clauses(),
+        }

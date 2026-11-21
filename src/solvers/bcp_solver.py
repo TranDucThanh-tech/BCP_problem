@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Any
 
 
 @dataclass
@@ -7,6 +8,8 @@ class SolveResult:
     span: int | None                 # None nếu không có nghiệm
     ends: dict[int, int] | None      # màu cuối của từng đỉnh
     proven_optimal: bool = False
+    statistics: dict[str, Any] = field(default_factory=dict)
+    status: str = ""
 
 
 class BCPSolver(ABC):

@@ -14,6 +14,8 @@ class IncrementalBCPSolver(IterativeBCPSolver):
         clauses = (self.encoder.encode_vertex_constraint()
                    + self.encoder.encode_distance_constraint()
                    + self.encoder.encode_bound_constraint())
+        if self.use_symmetry_breaking:
+            clauses.extend(self.encoder.encode_symmetry_breaking())
         self.solver = Solver(name=self.sat_solver_name, bootstrap_with=clauses)
 
     def solve_with_span_at_most(self, k):
