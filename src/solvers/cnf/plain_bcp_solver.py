@@ -13,11 +13,13 @@ class PlainBCPSolver(IterativeBCPSolver):
     def solve_with_span_at_most(self, k):
         if k < 1:
             return None
-        encoder = BCPEncoderFactory.create(self.encoder_name, BCPProblem(self.graph, k))
-        clauses = (encoder.encode_vertex_constraint()
-                   + encoder.encode_distance_constraint()
-                   + encoder.encode_bound_constraint())
+        self.encoder = BCPEncoderFactory.create(self.encoder_name, BCPProblem(self.graph, k))
+        clauses = (self.encoder.encode_vertex_constraint()
+                   + self.encoder.encode_distance_constraint()
+                   + self.encoder.encode_bound_constraint())
+        if self.use_symmetry_breaking:
+            clauses.extend(self.encoder.encode_symmetry_breaking())
         with Solver(name=self.sat_solver_name, bootstrap_with=clauses) as solver:
             if not solver.solve():
                 return None
-            return encoder.decode_ends({l for l in solver.get_model() if l > 0})
+            return self.encoder.decode_ends({l for l in solver.get_model() if l > 0})

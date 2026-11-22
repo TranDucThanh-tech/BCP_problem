@@ -31,6 +31,7 @@ if ROOT not in sys.path:
 RESULT_DIR = os.path.join(ROOT, "result")
 
 from src.data_reader.graph_reader import GraphReader
+from src.bcp.bcp_validator import BCPValidator
 
 import src.encoders.bcp_problem                       # noqa: F401  (đăng ký encoder)
 from src.solvers import SolverFamilyFactory
@@ -68,14 +69,8 @@ def greedy_ub(graph) -> int:
 
 
 def is_valid(graph, colors) -> bool:
-    """Kiểm tra theo định nghĩa đề bài, độc lập với encoder."""
-    for v in graph.get_vertices():
-        if v.id not in colors or colors[v.id] < 1:
-            return False
-    for e in graph.get_edges():
-        if abs(colors[e.u.id] - colors[e.v.id]) < e.weight:
-            return False
-    return True
+    """Kiểm tra theo định nghĩa đề bài qua BCPValidator."""
+    return BCPValidator.is_valid(graph, colors)
 
 
 # ------------------------------------------------------------------ thống kê CNF

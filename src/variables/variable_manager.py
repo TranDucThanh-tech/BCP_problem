@@ -78,5 +78,8 @@ class VariableManager:
     def num_variables(self) -> int:
         return len(self._id_to_variable)
 
+    def number_of_variables(self) -> int:
+        return len(self._id_to_variable)
+
     def get_all_variables(self) -> list[Variable]:
         return list(self._id_to_variable.values())
