@@ -1,0 +1,7 @@
+experiment,instance,edge_lb,clique_size,clique_lb,combined_lb,clique_time,clique_is_valid
+Exp3_LowerBounds,c21_1_d1.col,2,7,7,7,0.00104,True
+Exp3_LowerBounds,c21_2_d1.col,3,7,7,7,0.00109,True
+Exp3_LowerBounds,c21_3_d1.col,2,7,7,7,0.00098,True
+Exp3_LowerBounds,GEOM20.col,10,5,5,10,0.00016,True
+Exp3_LowerBounds,GEOM20a.col,10,5,5,10,0.00026,True
+Exp3_LowerBounds,GEOM30.col,10,6,6,10,0.0003,True

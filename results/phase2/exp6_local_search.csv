@@ -1,0 +1,7 @@
+experiment,instance,greedy_span,greedy_time,ls_span,ls_time,ls_iterations,improvement,ls_valid
+Exp6_LocalSearch,c21_1_d1.col,8,0.0001,8,0.00023,2,0,True
+Exp6_LocalSearch,c21_2_d1.col,13,9e-05,11,0.00039,6,2,True
+Exp6_LocalSearch,c21_3_d1.col,8,9e-05,8,0.0002,2,0,True
+Exp6_LocalSearch,GEOM20.col,25,3e-05,25,0.00015,1,0,True
+Exp6_LocalSearch,GEOM20a.col,29,4e-05,27,0.00021,2,2,True
+Exp6_LocalSearch,GEOM30.col,34,6e-05,34,0.00027,1,0,True

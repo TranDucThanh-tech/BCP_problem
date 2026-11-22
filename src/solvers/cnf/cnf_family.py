@@ -17,10 +17,16 @@ class CnfFamily(SolverFamily):
     @classmethod
     def create(cls, strategy, graph, ub, lb, args):
         use_sb = getattr(args, "symmetry_breaking", True)
+        config = getattr(args, "config", None)
+        kwargs = {}
+        if config is not None:
+            kwargs["config"] = config
         return CnfSolverFactory.create(strategy, graph, ub, lb,
                                        encoder_name=args.encoder,
                                        sat_solver_name=args.sat,
-                                       use_symmetry_breaking=use_sb)
+                                       use_symmetry_breaking=use_sb,
+                                       **kwargs)
+
 
     @classmethod
     def strategies(cls):

@@ -312,7 +312,10 @@ def build_parser():
     parser.add_argument("--clean", action="store_true",
                         help="sau khi chạy xong, xóa file kết quả cũ của cùng bộ solver/encoder "
                              "và cùng timeout trong result/ (chỉ áp dụng khi tên file tự sinh)")
+    parser.add_argument("--config", default=None,
+                        help="đường dẫn tới file cấu hình YAML (vd: configs/bcp.yaml)")
     parser.add_argument("--list", action="store_true", help="liệt kê họ và chiến lược")
+
     for family in SolverFamilyFactory.all():
         family.add_arguments(parser)
     return parser

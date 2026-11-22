@@ -1,0 +1,7 @@
+experiment,instance,span_no_prep,wall_no_prep,span_with_prep,wall_with_prep,prep_time,components,isolated
+Exp1_Preprocessing,c21_1_d1.col,7,0.0101,7,0.0076,0.0003,1,0
+Exp1_Preprocessing,c21_2_d1.col,9,0.0257,9,0.0233,0.0003,1,0
+Exp1_Preprocessing,c21_3_d1.col,7,0.0112,7,0.0077,0.0004,1,0
+Exp1_Preprocessing,GEOM20.col,21,0.0376,21,0.0139,0.0002,6,2
+Exp1_Preprocessing,GEOM20a.col,20,0.039,20,0.0331,0.0002,3,1
+Exp1_Preprocessing,GEOM30.col,28,0.1361,28,0.065,0.0002,4,0

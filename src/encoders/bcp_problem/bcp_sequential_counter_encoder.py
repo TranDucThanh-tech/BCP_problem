@@ -20,6 +20,11 @@ class BCPSequentialCounterEncoder(BCPEncoder):
         self.prefix: dict[int, list[int]] = {}
         self.cardinality_encoder = SequentialCounterEncoder(self.vm)
 
+    @property
+    def supports_domain_reduction(self) -> bool:
+        return True
+
+
     def _ensure_prefix(self) -> None:
         """Đảm bảo self.prefix đã được khởi tạo mà không phụ thuộc vào thứ tự gọi."""
         if not self.prefix:
