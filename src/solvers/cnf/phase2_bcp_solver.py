@@ -46,12 +46,15 @@ class Phase2BCPSolver(CnfBCPSolver):
 
         if config is None:
             self.config = load_config("configs/bcp.yaml")
+        elif isinstance(config, str):
+            self.config = load_config(config)
         elif isinstance(config, dict):
             self.config = load_config(overrides=config)
         elif isinstance(config, BCPConfig):
             self.config = config
         else:
             raise TypeError(f"Invalid config type: {type(config)}")
+
 
         # Override solver parameters with explicitly passed CLI/factory arguments
         self.config.solver.encoder = encoder_name
