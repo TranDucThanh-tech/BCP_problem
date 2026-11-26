@@ -37,6 +37,7 @@ import src.encoders.bcp_problem                       # noqa: F401  (đăng ký 
 from src.solvers import SolverFamilyFactory
 import src.solvers.cnf                                # noqa: F401  (đăng ký họ solver "cnf")
 import src.solvers.cp                                 # noqa: F401  (đăng ký họ solver "cp")
+import src.solvers.mip                                # noqa: F401  (đăng ký họ solver "mip")
 
 
 # ------------------------------------------------------------------ hàm dùng chung
