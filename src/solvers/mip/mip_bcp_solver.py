@@ -29,7 +29,12 @@ class MipBCPSolver(BCPSolver):
         start = time.perf_counter()
         formulation = MipFormulationFactory.create(
             self.mip_model, BCPProblem(self.graph, self.ub), self.lb)
+        if not self.graph.get_vertices():                # đồ thị rỗng: không cần màu nào
+            return SolveResult(0, {}, proven_optimal=True)
         if self.ub < self.lb:                            # miền [lb, ub] rỗng
+            return SolveResult(None, None)
+        # Một cạnh có d >= ub thì không thể thỏa trong [1, ub], vì |c_u - c_v| <= ub - 1
+        if any(e.weight >= self.ub for e in self.graph.get_edges()):
             return SolveResult(None, None)
 
         backend = self.create_backend()

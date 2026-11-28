@@ -5,7 +5,7 @@ from functools import lru_cache
 import pytest
 from src.bcp.bcp_problem import BCPProblem
 from src.bcp.bcp_validator import BCPValidator
-from src.experiments.benchmark import build_parser, greedy_ub, lower_bound
+from src.experiments.benchmark import build_parser, default_time_limit, greedy_ub, lower_bound
 from src.graph.graph import Graph
 from src.graph.vertex import Vertex
 from src.solvers import SolverFamilyFactory
@@ -155,12 +155,39 @@ def test_path_optimality(backend, mip_model):
 @pytest.mark.parametrize("backend", ALL_BACKENDS)
 @pytest.mark.parametrize("mip_model", ALL_MODELS)
 def test_ub_below_optimum_has_no_solution(backend, mip_model):
-    g = make_triangle_graph(w1=1, w2=2, w3=3)
-    # Optimum is 4. If UB is 3, it is strictly infeasible.
-    res = _solve(backend, mip_model, g, ub=3)
+    g = make_triangle_graph(w1=1, w2=1, w3=1)
+    # Unit-weight triangle needs 3 colors. UB = 2 is infeasible, and every weight is
+    # below UB, so the MIP solver itself must prove it.
+    res = _solve(backend, mip_model, g, ub=2)
 
     assert res.span is None
     assert res.proven_optimal is False
+
+
+@pytest.mark.parametrize("backend", ["gurobi", "cplex"])
+def test_edge_weight_at_least_ub_returns_early(backend):
+    g = make_triangle_graph(w1=1, w2=2, w3=3)
+    # Weight 3 needs |c_u - c_v| >= 3, impossible within [1, 3]; no solver is started
+    res = _solve(backend, "assignment", g, ub=3)
+
+    assert res.span is None
+    assert res.proven_optimal is False
+
+
+@pytest.mark.parametrize("backend", ["gurobi", "cplex"])
+def test_empty_graph(backend):
+    res = _solve(backend, "assignment", Graph(), ub=1)
+
+    assert res.span == 0
+    assert res.ends == {}
+    assert res.proven_optimal is True
+
+
+def test_default_time_limit_stops_before_timeout():
+    # Leave at most 10 seconds for the solver to return its best solution
+    assert default_time_limit(3600) == 3590
+    assert default_time_limit(60) == 54
+    assert default_time_limit(5) == 4.5
 
 
 @pytest.mark.parametrize("backend", ALL_BACKENDS)

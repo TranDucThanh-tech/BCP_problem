@@ -12,12 +12,11 @@ class MipFamily(SolverFamily):
 
     @classmethod
     def create(cls, strategy, graph, ub, lb, args):
-        # --time-limit và --workers do họ cp khai báo (argparse không cho khai báo trùng tên);
-        # dùng chung để một bộ tham số áp dụng cho mọi solver không phải SAT.
+        # --time-limit và --workers là tham số chung của benchmark (dùng chung với họ cp).
         return MipSolverFactory.create(strategy, graph, ub, lb,
                                        mip_model=args.mip_model,
-                                       time_limit=getattr(args, "time_limit", None),
-                                       workers=getattr(args, "workers", 8))
+                                       time_limit=args.time_limit,
+                                       workers=args.workers)
 
     @classmethod
     def strategies(cls):

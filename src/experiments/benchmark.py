@@ -69,6 +69,12 @@ def greedy_ub(graph) -> int:
     return max(color.values())
 
 
+def default_time_limit(timeout: float) -> float:
+    """--time-limit khi không đặt: dừng trước --timeout một khoảng nhỏ (tối đa 10 giây)
+    để solver họ cp/mip tự trả nghiệm tốt nhất thay vì bị kill."""
+    return timeout - min(10.0, timeout / 10)
+
+
 def is_valid(graph, colors) -> bool:
     """Kiểm tra theo định nghĩa đề bài qua BCPValidator."""
     return BCPValidator.is_valid(graph, colors)
@@ -301,6 +307,11 @@ def build_parser():
     parser.add_argument("--lb", type=int, default=None)
     parser.add_argument("--timeout", type=float, default=None,
                         help="giới hạn thời gian (giây) cho mỗi lần chạy")
+    parser.add_argument("--time-limit", type=float, default=None,
+                        help="giới hạn thời gian (giây) bên trong solver họ cp/mip; bỏ trống thì "
+                             "lấy --timeout trừ một khoảng nhỏ để solver tự dừng, giữ nghiệm tốt nhất")
+    parser.add_argument("--workers", type=int, default=8,
+                        help="số luồng của solver họ cp/mip (SAT luôn chạy 1 luồng)")
     parser.add_argument("--repeat", type=int, default=1,
                         help="số lần lặp mỗi (instance, solver); lấy trung bình")
     parser.add_argument("--default-edge-weight", type=int, default=1,
@@ -360,6 +371,9 @@ def main():
         for name in SolverFamilyFactory.names():
             print(f"{name}: {SolverFamilyFactory.get(name).strategies()}")
         return
+
+    if args.time_limit is None and args.timeout:
+        args.time_limit = default_time_limit(args.timeout)
 
     # Tạo thư mục result/ (và thư mục con nếu --csv có dạng sub/out.csv).
     csv_path = resolve_csv_path(args.csv, args.solvers, args.timeout)

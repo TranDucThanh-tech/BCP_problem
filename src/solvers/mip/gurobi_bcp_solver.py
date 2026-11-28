@@ -39,6 +39,8 @@ class GurobiBackend(MipBackend):
         self.model.setObjective(self._expr(terms), self.gp.GRB.MINIMIZE)
 
     def solve(self, time_limit, workers):
+        # MIPGap mặc định 1e-4 chỉ đúng khi span < 10^4; đặt 0 để "optimal" luôn là tối ưu thật.
+        self.model.Params.MIPGap = 0
         self.model.Params.Threads = workers
         if time_limit is not None:
             self.model.Params.TimeLimit = time_limit

@@ -55,6 +55,8 @@ class CplexBackend(MipBackend):
 
     def solve(self, time_limit, workers):
         self._flush()
+        # mipgap mặc định 1e-4 chỉ đúng khi span < 10^4; đặt 0 để "optimal" luôn là tối ưu thật.
+        self.model.parameters.mip.tolerances.mipgap.set(0.0)
         self.model.parameters.threads.set(workers)
         if time_limit is not None:
             self.model.parameters.timelimit.set(time_limit)
