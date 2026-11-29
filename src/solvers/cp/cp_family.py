@@ -5,13 +5,8 @@ from src.solvers.family import SolverFamily, SolverFamilyFactory
 @SolverFamilyFactory.register("cp")
 class CpFamily(SolverFamily):
     @classmethod
-    def add_arguments(cls, parser):
-        g = parser.add_argument_group("cp")
-        g.add_argument("--time-limit", type=float, default=None)
-        g.add_argument("--workers", type=int, default=8)
-
-    @classmethod
     def create(cls, strategy, graph, ub, lb, args):
+        # --time-limit và --workers là tham số chung của benchmark (dùng chung với họ mip).
         return CpSolverFactory.create(strategy, graph, ub, lb,
                                       time_limit=args.time_limit,
                                       workers=args.workers)
