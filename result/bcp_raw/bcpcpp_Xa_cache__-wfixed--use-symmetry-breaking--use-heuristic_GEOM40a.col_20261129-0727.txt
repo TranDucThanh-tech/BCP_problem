@@ -1,0 +1,24 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM40a.col 'Xa(cache)' -w fixed --use-symmetry-breaking --use-heuristic
+exit: 1
+--- stdout ---
+
+--- stderr ---
+Error: Unknown flag: --use-heuristic
+
+Usage: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp <filename> <method> [options]
+Arguments:
+  <filename>                      Path to the input file
+  <method>                        Method for solving: '1G', '1L','2G', '2L', 'Xa(no-cache)', 'Xa(cache)', 'X'
+  SAT backend                     CaDiCaL (fixed)
+
+Options:
+  -t, --time_limit <int>          Set time limit
+  -ub, --upper_bound <int>        Set preferred upper bound
+  --no-optimal                    Disable finding optimal value
+  --use-symmetry-breaking         Enable symmetry breaking
+  --use-pairwise                  Enable pairwise encoding for all edges with d=1 while encoding
+  -w , --width <vary|fixed>       Set width for encoding. Note: this flag is required for 'X' and 'Xa' and unsupported by the other methods.
+  -i, --incremental               Enable incremental mode. Note: This flag requires '-v' to be set as well.
+  -v, --variable-for-incremental  Variables used in incremental: 'x', 'y', 'both'. You must specify this when using incremental mode, but it will be ignored otherwise.
+  -h, --help                      Show this help message
+

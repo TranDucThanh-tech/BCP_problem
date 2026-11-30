@@ -1,0 +1,62 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM90b.col 2G --use-symmetry-breaking
+exit: 0
+--- stdout ---
+optimality_proven: 1
+encoding_time: 1.06427
+E: 860
+solver_seed: 0
+timed_out: 0
+total_solving_time: 49.8909
+span: 69
+ternary: 52
+ternary_htrs: 284
+otfs_subsumed: 9
+vivifications: 48
+compacts: 8
+eliminated: 49865
+eliminations: 50
+transitive_clauses: 975
+congruence_rounds: 39
+sweepings: 34
+probed: 3149
+clauses: 82871
+conflicts: 1.19281e+06
+collections: 215
+backbone_phases: 332
+searches: 43
+deduplications: 498
+variables_original: 688860
+propagations: 2.03417e+08
+shrunken: 1.00498e+07
+decisions: 2.10974e+06
+hbrs: 95167
+lucky: 15
+restart: 63895
+V: 90
+variables: 12240
+eager_subsumed: 86671
+inprobingphases: 166
+upper_bound: 110
+subsumed: 93702
+otfs_strengthened: 3578
+status: 2
+vivified: 10849
+strengthened: 134564
+shrunken_minimize: 8.59972e+06
+ticks: 2.76567e+09
+reused: 25616
+reductions: 207
+stable_phases_total: 40
+time_used: 50.9552
+recomputed_tiers: 120
+vars: 688860
+reduced: 896190
+rephased: 103
+weakened: 154079
+inprobingsuccess: 17
+walk: 23
+transitive_rounds: 201
+decompositions: 183
+
+--- stderr ---
+

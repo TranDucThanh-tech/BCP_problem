@@ -1,18 +1,21 @@
 """Benchmark nhiều solver trên nhiều instance cho bài toán BCP.
 
+Họ solver hỗ trợ: cnf (SAT), cp (CP-SAT) và mip (CPLEX). Gurobi KHÔNG được hỗ trợ.
+
 Mọi file kết quả được lưu trong thư mục <root>/result (cùng cấp với data/ và src/).
 Tên file tự sinh thể hiện solver, encoder, timeout và thời điểm chạy, ví dụ:
     bcp_cnf-incremental_encoder-ladder__cp-cpsat_t300s_20261112-1530.csv
 
 Ví dụ:
     python -m src.experiments.benchmark --data data/*.col --solvers cnf:plain cnf:incremental
-    python -m src.experiments.benchmark --data data/ --solvers cnf:incremental:encoder=order cp:cpsat --timeout 300 --repeat 3 --clean
+    python -m src.experiments.benchmark --data data/ --solvers cnf:incremental:encoder=order cp:cpsat mip:cplex --timeout 300 --repeat 3 --clean
 """
 import argparse
 import copy
 import csv
 import glob
 import hashlib
+import importlib.util
 import multiprocessing as mp
 import os
 import queue
@@ -36,6 +39,13 @@ import src.encoders.bcp_problem                       # noqa: F401  (đăng ký 
 from src.solvers import SolverFamilyFactory
 import src.solvers.cnf                                # noqa: F401  (đăng ký họ solver "cnf")
 import src.solvers.cp                                 # noqa: F401  (đăng ký họ solver "cp")
+import src.solvers.mip                                # noqa: F401  (đăng ký họ solver "mip", gồm cplex)
+from src.experiments import benchmark          # nạp và đăng ký các encoder gốc
+from src.encoders.bcp_problem.bcp_encoder_factory import BCPEncoderFactory
+
+# Solver bị loại khỏi benchmark.
+EXCLUDED_BACKENDS = ("gurobi",)
+BASES = ["order", "order_2", "sequential_counter", "staircase_aux", "ladder", "ladder_2"]
 
 
 # ------------------------------------------------------------------ hàm dùng chung
@@ -64,7 +74,13 @@ def greedy_ub(graph) -> int:
         while not all(abs(c - color[u]) >= w for u, w in adj[v.id] if u in color):
             c += 1
         color[v.id] = c
-    return max(color.values())
+    return max(color.values(), default=0)
+
+
+def default_time_limit(timeout: float) -> float:
+    """--time-limit khi không đặt: dừng trước --timeout một khoảng nhỏ (tối đa 10 giây)
+    để solver họ cp/mip tự trả nghiệm tốt nhất thay vì bị kill."""
+    return timeout - min(10.0, timeout / 10)
 
 
 def is_valid(graph, colors) -> bool:
@@ -78,56 +94,31 @@ def is_valid(graph, colors) -> bool:
     return True
 
 
+# ------------------------------------------------------------------ kiểm tra solver
+def is_excluded(text) -> bool:
+    return any(b in str(text).lower() for b in EXCLUDED_BACKENDS)
+
+
+def check_specs(specs):
+    """Loại trùng, từ chối Gurobi và báo sớm nếu dùng CPLEX mà chưa cài."""
+    specs = list(dict.fromkeys(specs))
+    for spec in specs:
+        if is_excluded(spec):
+            raise SystemExit(f"Solver '{spec}' không được hỗ trợ: benchmark này không dùng Gurobi.")
+        if "cplex" in spec.lower():
+            if importlib.util.find_spec("cplex") is None and importlib.util.find_spec("docplex") is None:
+                raise SystemExit(f"Solver '{spec}' cần CPLEX nhưng chưa cài "
+                                 f"(pip install cplex hoặc docplex, kèm giấy phép CPLEX).")
+    return specs
+
+
 # ------------------------------------------------------------------ thống kê CNF
-_VAR_NAMES = ("number_of_variables", "num_variables", "num_vars", "n_vars",
-              "nvars", "nof_vars", "n_variables")
-_CLAUSE_NAMES = ("number_of_clauses", "num_clauses", "n_clauses",
-                 "nclauses", "nof_clauses", "n_cls")
-
-
-def _read_attr(obj, names):
-    """Lấy giá trị int từ method hoặc thuộc tính đầu tiên có trong obj."""
-    for name in names:
-        attr = getattr(obj, name, None)
-        if attr is None:
-            continue
-        try:
-            val = attr() if callable(attr) else attr
-        except Exception:                          # noqa: BLE001
-            continue
-        if isinstance(val, int) and not isinstance(val, bool):
-            return val
-    return None
-
-
-def _find_value(root, names, max_depth=2):
-    """Duyệt theo chiều rộng các thuộc tính lồng nhau, trả về giá trị đầu tiên tìm thấy."""
-    seen, level = set(), [root]
-    for depth in range(max_depth + 1):
-        nxt = []
-        for obj in level:
-            if id(obj) in seen:
-                continue
-            seen.add(id(obj))
-            val = _read_attr(obj, names)
-            if val is not None:
-                return val
-            if depth < max_depth and hasattr(obj, "__dict__"):
-                for v in vars(obj).values():
-                    if v is None or isinstance(v, (int, float, str, bytes, list, dict, set, tuple)):
-                        continue
-                    nxt.append(v)
-        level = nxt
-    return None
-
-
-def cnf_stats(solver, with_clauses=True):
-    """Số biến / mệnh đề (None nếu không tìm thấy).
-    Lấy biến TRƯỚC vì đếm mệnh đề có thể encode lại và cấp thêm biến.
-    Khi with_clauses=False tuyệt đối không gọi hàm đếm mệnh đề (có thể rất nặng)."""
-    n_vars = _find_value(solver, _VAR_NAMES)
-    n_clauses = _find_value(solver, _CLAUSE_NAMES) if with_clauses else None
-    return {"vars": n_vars, "clauses": n_clauses}
+def cnf_stats(solver):
+    """Đọc solver.stats do CnfBCPSolver.record_stats ghi."""
+    st = getattr(solver, "stats", None)
+    if not isinstance(st, dict):
+        return {"vars": None, "clauses": None}
+    return {"vars": st.get("vars"), "clauses": st.get("clauses")}
 
 
 def debug_attrs(solver):
@@ -144,18 +135,17 @@ def _worker(q, family, strategy, graph, ub, lb, args):
     try:
         solver = SolverFamilyFactory.create(family, strategy, graph, ub, lb, args)
         # Giữ span tốt nhất để nếu bị kill do timeout, process cha vẫn có lời giải.
-        # Chỉ họ cnf mới lấy số biến (đếm mệnh đề có thể gọi lại encode() khá nặng).
         solver.on_improve = lambda span, ends: q.put(
             {"progress": True, "span": span, "ends": dict(ends),
-             **(cnf_stats(solver, with_clauses=False) if is_cnf else {})})
+             **(cnf_stats(solver) if is_cnf else {})})
         result, cpu, wall = timed(solver.run)
 
-        # Tính thống kê sau khi đo thời gian nên không ảnh hưởng cpu/wall.
         stats, extra = {}, {}
         if is_cnf:
             stats = cnf_stats(solver)
             if stats["vars"] is None:
-                extra["note"] = f"không tìm thấy thống kê CNF; solver attrs={debug_attrs(solver)}"
+                extra["note"] = (f"solver '{strategy}' chưa gọi record_stats() "
+                                 f"nên không có thống kê CNF")
         q.put({"span": result.span, "ends": result.ends,
                "optimal": bool(result.proven_optimal), "cpu": cpu, "wall": wall,
                **stats, **extra})
@@ -224,7 +214,7 @@ def expand_paths(patterns, order="natural"):
             if os.path.isdir(cand):
                 found = glob.glob(os.path.join(cand, "*.col")) + glob.glob(os.path.join(cand, "*.txt"))
             else:
-                found = glob.glob(cand)
+                found = [f for f in glob.glob(cand) if os.path.isfile(f)]
             if found:
                 break
         if not found:
@@ -266,15 +256,16 @@ def csv_prefix(specs, timeout, max_len=100):
 
 
 def auto_csv_name(specs, timeout):
-    """Ví dụ: bcp_cnf-incremental_encoder-order__cp-cpsat_t300s_20261112-1530.csv"""
-    stamp = datetime.now().strftime("%Y%m%d-%H%M")
+    """Ví dụ: bcp_cnf-incremental_encoder-order__cp-cpsat_t300s_20261112-153045.csv"""
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     return f"{csv_prefix(specs, timeout)}_{stamp}.csv"
 
 
 def clean_old_results(specs, timeout, keep_path):
     """Xóa file kết quả cũ của CÙNG bộ solver/encoder VÀ cùng timeout.
-    Không đụng tới file có timeout khác, bộ solver khác, file đặt tên tay hay file vừa tạo."""
-    pattern = re.compile(rf"^{re.escape(csv_prefix(specs, timeout))}_\d{{8}}-\d{{4}}\.csv$")
+    Không đụng tới file có timeout khác, bộ solver khác, file đặt tên tay hay file vừa tạo.
+    Nhận cả tên cũ (HHMM) lẫn tên mới (HHMMSS)."""
+    pattern = re.compile(rf"^{re.escape(csv_prefix(specs, timeout))}_\d{{8}}-\d{{4,6}}\.csv$")
     removed = []
     for fname in os.listdir(RESULT_DIR):
         full = os.path.join(RESULT_DIR, fname)
@@ -295,12 +286,12 @@ def resolve_csv_path(csv_arg, specs, timeout):
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(description="Benchmark các solver BCP")
+    parser = argparse.ArgumentParser(description="Benchmark các solver BCP (cnf, cp, mip/cplex)")
     parser.add_argument("--data", nargs="+", default=["data/test.txt"],
                         help="file, thư mục hoặc glob pattern")
     parser.add_argument("--solvers", nargs="+",
                         default=["cnf:plain", "cnf:incremental"],
-                        help="dạng họ:chiến_lược[:khóa=giá_trị,...]")
+                        help="dạng họ:chiến_lược[:khóa=giá_trị,...], ví dụ mip:cplex")
     parser.add_argument("--ub", type=int, default=None)
     parser.add_argument("--lb", type=int, default=None)
     parser.add_argument("--timeout", type=float, default=None,
@@ -320,6 +311,20 @@ def build_parser():
     parser.add_argument("--list", action="store_true", help="liệt kê họ và chiến lược")
     for family in SolverFamilyFactory.all():
         family.add_arguments(parser)
+    # Các họ solver (cp, mip, ...) có thể đã tự khai báo những tham số dưới đây;
+    # chỉ thêm nếu chưa có để không bị lỗi "conflicting option string".
+    def add_if_missing(flag, **kwargs):
+        if not any(flag in a.option_strings for a in parser._actions):
+            parser.add_argument(flag, **kwargs)
+
+    add_if_missing("--time-limit", type=float, default=None,
+                   help="giới hạn thời gian (giây) bên trong solver họ cp/mip (CPLEX); bỏ trống thì "
+                        "lấy --timeout trừ một khoảng nhỏ để solver tự dừng, giữ nghiệm tốt nhất")
+    add_if_missing("--workers", type=int, default=8,
+                   help="số luồng của solver họ cp/mip (SAT luôn chạy 1 luồng)")
+    add_if_missing("--mip-model", default="assignment",
+                   help="mô hình MIP (formulation) cho solver họ mip/cplex; "
+                        "đặt riêng từng solver bằng mip:cplex:mip_model=<tên>")
     return parser
 
 
@@ -336,6 +341,8 @@ def parse_spec(spec, base_args):
         for item in parts[2].split(","):
             key, sep, value = item.partition("=")
             key = key.strip().replace("-", "_")
+            if key in ("formulation", "formular", "formula", "form", "model"):   # cách viết khác
+                key = "mip_model"
             if not sep or not hasattr(base_args, key):
                 raise SystemExit(
                     f"Tham số '{item}' trong '{spec}' không hợp lệ. "
@@ -348,6 +355,13 @@ def parse_spec(spec, base_args):
                 value = int(value)
             elif isinstance(current, float):
                 value = float(value)
+            elif current is None:                   # mặc định None (vd time_limit): suy kiểu từ giá trị
+                for cast in (int, float):
+                    try:
+                        value = cast(value)
+                        break
+                    except ValueError:
+                        pass
             setattr(solver_args, key, value)
     return family, strategy, solver_args
 
@@ -362,8 +376,18 @@ def main():
 
     if args.list:
         for name in SolverFamilyFactory.names():
-            print(f"{name}: {SolverFamilyFactory.get(name).strategies()}")
+            strategies = SolverFamilyFactory.get(name).strategies()
+            try:                                    # ẩn chiến lược Gurobi nếu có
+                strategies = [s for s in strategies if not is_excluded(s)]
+            except TypeError:
+                pass
+            print(f"{name}: {strategies}")
         return
+
+    args.solvers = check_specs(args.solvers)
+
+    if args.time_limit is None and args.timeout:
+        args.time_limit = default_time_limit(args.timeout)
 
     # Tạo thư mục result/ (và thư mục con nếu --csv có dạng sub/out.csv).
     csv_path = resolve_csv_path(args.csv, args.solvers, args.timeout)
@@ -422,7 +446,8 @@ def main():
             n_vars, n_clauses = src.get("vars"), src.get("clauses")
 
             records.append({"instance": name, "V": n, "E": m, "LB": lb, "UB": ub,
-                            "solver": spec, "span": span, "vars": n_vars,
+                            "solver": spec, "mip_model": getattr(solver_args, "mip_model", None) if family == "mip" else None,
+                            "span": span, "vars": n_vars,
                             "clauses": n_clauses, "cpu": cpu, "wall": wall,
                             "status": status, "error": note})
             print(f"   {spec:<34}span={str(span):>5}  vars={str(n_vars if n_vars is not None else '-'):>9}  "
@@ -482,6 +507,19 @@ def main():
               f"{fmt(avg):>11}{fmt(avg_v, 0):>11}{fmt(avg_c, 0):>13}{wins[spec]:>6}")
     print("=" * width)
     print(f"Đã lưu chi tiết vào {csv_path}")
+
+    def with_symmetry(base):
+        class SymmetryBreaking(base):
+            # Solver gọi hàm này sau mệnh đề đỉnh và khoảng cách.
+            def encode_bound_constraint(self):
+                return super().encode_bound_constraint() + self.encode_symmetry_breaking()
+    
+        SymmetryBreaking.__name__ = base.__name__ + "SB"
+        return SymmetryBreaking
+
+    for name in BASES:
+        base = BCPEncoderFactory._registry[name]
+        BCPEncoderFactory.register(name + "_sb")(with_symmetry(base))
 
 
 if __name__ == "__main__":

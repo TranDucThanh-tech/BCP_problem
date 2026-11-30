@@ -1,0 +1,37 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM40b.col 1G -i -v y
+exit: 0
+--- stdout ---
+optimality_proven: 1
+reductions: 1
+clauses: 8437
+conflicts: 560
+collections: 1
+shrunken_minimize: 766
+ticks: 447758
+searches: 10
+variables_original: 1640
+propagations: 33995
+shrunken: 2334
+encoding_time: 0.00446504
+decisions: 854
+lucky: 6
+restart: 1
+strengthened: 5
+status: 2
+upper_bound: 41
+otfs_strengthened: 5
+subsumed: 91
+time_used: 0.0131566
+vars: 1640
+reduced: 11
+solver_seed: 0
+eager_subsumed: 91
+variables: 1640
+V: 40
+E: 157
+span: 33
+total_solving_time: 0.0086916
+timed_out: 0
+
+--- stderr ---
+

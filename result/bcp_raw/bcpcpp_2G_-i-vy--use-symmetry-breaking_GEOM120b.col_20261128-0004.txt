@@ -1,0 +1,6 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM120b.col 2G -i -v y --use-symmetry-breaking
+exit: None
+--- stdout ---
+
+--- stderr ---
+

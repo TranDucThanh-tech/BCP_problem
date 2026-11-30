@@ -32,6 +32,11 @@ class BCPEncoder(ABC):
         pass
 
     @abstractmethod
+    def encode_symmetry_breaking(self) -> list[list[int]]:
+        """Các mệnh đề phụ trợ để giảm đối xứng. Mặc định không có."""
+        pass
+
+    @abstractmethod
     def decode_ends(self, model: set[int]) -> dict[int, int]:
         """Giải mã model từ SAT solver thành kết quả bài toán."""
         pass

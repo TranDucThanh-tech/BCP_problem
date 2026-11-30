@@ -31,9 +31,7 @@ class IterativeBCPSolver(CnfBCPSolver):
                 best_span, best_ends = max(ends.values()), ends
 
                 # benchmark gắn on_improve để giữ lời giải tốt nhất khi timeout
-                on_improve = getattr(self, "on_improve", None)
-                if on_improve:
-                    on_improve(best_span, best_ends)
+                self._notify_improve(best_span, best_ends)
 
                 k = best_span - 1
             return SolveResult(best_span, best_ends, proven_optimal=True)

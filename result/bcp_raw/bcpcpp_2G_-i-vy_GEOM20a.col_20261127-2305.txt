@@ -1,0 +1,31 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM20a.col 2G -i -v y
+exit: 0
+--- stdout ---
+timed_out: 0
+span: 20
+status: 2
+E: 37
+V: 20
+solver_seed: 0
+variables: 1000
+total_solving_time: 0.000773259
+vars: 1000
+lucky: 6
+decisions: 64
+encoding_time: 0.000925957
+upper_bound: 25
+shrunken: 153
+time_used: 0.00169922
+optimality_proven: 1
+propagations: 4378
+variables_original: 1000
+searches: 7
+ticks: 48437
+conflicts: 55
+clauses: 3025
+shrunken_minimize: 50
+subsumed: 4
+eager_subsumed: 4
+
+--- stderr ---
+

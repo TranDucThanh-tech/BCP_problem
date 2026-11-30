@@ -1,0 +1,52 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/c25_1_d4.col 2G --use-symmetry-breaking
+exit: 0
+--- stdout ---
+optimality_proven: 1
+encoding_time: 0.000860301
+span: 8
+E: 134
+solver_seed: 0
+timed_out: 0
+total_solving_time: 0.00716899
+sweepings: 1
+probed: 1
+upper_bound: 8
+subsumed: 157
+otfs_strengthened: 113
+sweep_eq: 1
+collections: 2
+deduplications: 3
+clauses: 1614
+variables_original: 750
+propagations: 43493
+congruence_rounds: 1
+decisions: 1577
+inprobingsuccess: 1
+weakened: 102
+status: 2
+strengthened: 113
+lucky: 1
+conflicts: 1168
+backbone_units: 1
+time_used: 0.00802929
+vars: 750
+reduced: 18
+restart: 52
+V: 25
+variables: 350
+inprobingphases: 1
+eager_subsumed: 157
+transitive_rounds: 1
+decompositions: 3
+searches: 2
+backbone_phases: 2
+rephased: 1
+ticks: 285002
+shrunken_minimize: 258
+reused: 17
+reductions: 2
+stable_phases_total: 1
+shrunken: 972
+
+--- stderr ---
+

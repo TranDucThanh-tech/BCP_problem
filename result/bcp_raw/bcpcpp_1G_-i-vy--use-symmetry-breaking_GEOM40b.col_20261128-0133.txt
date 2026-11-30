@@ -1,0 +1,38 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM40b.col 1G -i -v y --use-symmetry-breaking
+exit: 0
+--- stdout ---
+optimality_proven: 1
+restart: 19
+clauses: 8438
+conflicts: 802
+collections: 2
+searches: 10
+variables_original: 1640
+propagations: 50811
+shrunken: 3635
+encoding_time: 0.0030735
+decisions: 1273
+lucky: 6
+subsumed: 106
+upper_bound: 41
+otfs_strengthened: 8
+reductions: 2
+status: 2
+strengthened: 8
+ticks: 559852
+shrunken_minimize: 1910
+reused: 6
+span: 33
+time_used: 0.0157555
+vars: 1640
+reduced: 24
+timed_out: 0
+total_solving_time: 0.012682
+solver_seed: 0
+eager_subsumed: 106
+variables: 1640
+V: 40
+E: 157
+
+--- stderr ---
+

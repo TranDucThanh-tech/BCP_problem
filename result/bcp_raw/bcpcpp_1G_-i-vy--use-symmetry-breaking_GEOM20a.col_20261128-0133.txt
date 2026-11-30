@@ -1,0 +1,33 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM20a.col 1G -i -v y --use-symmetry-breaking
+exit: 0
+--- stdout ---
+timed_out: 0
+span: 20
+status: 2
+E: 37
+V: 20
+solver_seed: 0
+variables: 500
+total_solving_time: 0.00050437
+strengthened: 1
+shrunken_minimize: 23
+vars: 500
+otfs_strengthened: 1
+lucky: 6
+decisions: 33
+encoding_time: 0.00050917
+upper_bound: 25
+shrunken: 57
+time_used: 0.00101354
+optimality_proven: 1
+propagations: 1304
+variables_original: 500
+searches: 7
+ticks: 30158
+conflicts: 27
+clauses: 1546
+eager_subsumed: 2
+subsumed: 2
+
+--- stderr ---
+

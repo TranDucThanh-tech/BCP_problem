@@ -1,0 +1,59 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM50a.col 1G
+exit: 0
+--- stdout ---
+optimality_proven: 1
+encoding_time: 0.06628
+span: 50
+E: 238
+solver_seed: 0
+timed_out: 0
+total_solving_time: 0.246006
+inprobingsuccess: 2
+weakened: 70
+eliminated: 2
+eliminations: 1
+vivifications: 1
+sweepings: 3
+probed: 3
+restart: 926
+V: 50
+variables: 2450
+inprobingphases: 6
+eager_subsumed: 1485
+clauses: 14112
+transitive_clauses: 48
+backbone_units: 4
+conflicts: 15786
+collections: 14
+deduplications: 17
+variables_original: 38850
+propagations: 1.35005e+06
+congruence_rounds: 3
+shrunken: 73026
+decisions: 29729
+hbrs: 12
+lucky: 7
+deduplicated: 13
+reused: 313
+ticks: 1.19451e+07
+shrunken_minimize: 44701
+stable_phases_total: 3
+reductions: 14
+status: 2
+vivified: 56
+strengthened: 1326
+upper_bound: 62
+subsumed: 1613
+otfs_strengthened: 98
+time_used: 0.312286
+recomputed_tiers: 12
+vars: 38850
+reduced: 5593
+transitive_rounds: 6
+decompositions: 8
+searches: 14
+backbone_phases: 11
+rephased: 5
+
+--- stderr ---
+

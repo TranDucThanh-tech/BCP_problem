@@ -2,7 +2,6 @@ from src.bcp.bcp_problem import BCPProblem
 from src.encoders.bcp_problem.bcp_encoder import BCPEncoder
 from src.encoders.bcp_problem.bcp_encoder_factory import BCPEncoderFactory
 
-
 @BCPEncoderFactory.register("ladder")
 class BCPLadderEncoder(BCPEncoder):
     """Ladder encoding cho BCP, biến S_{v,c} = [nhãn của v >= c], c = 2..span.

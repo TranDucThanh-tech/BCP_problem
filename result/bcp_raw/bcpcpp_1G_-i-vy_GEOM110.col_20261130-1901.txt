@@ -1,0 +1,57 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM110.col 1G -i -v y
+exit: 0
+--- stdout ---
+optimality_proven: 1
+span: 50
+E: 638
+solver_seed: 0
+timed_out: 0
+total_solving_time: 0.311862
+restored_clauses: 44
+encoding_time: 0.0206313
+restorations: 1
+rephased: 5
+probed: 1
+sweepings: 2
+congruence_rounds: 2
+restart: 1103
+stable_phases_total: 4
+reductions: 10
+clauses: 50380
+transitive_clauses: 20
+conflicts: 14776
+collections: 11
+backbone_phases: 10
+searches: 17
+deduplications: 15
+variables_original: 7150
+propagations: 1.47704e+06
+shrunken: 67143
+decisions: 33885
+lucky: 8
+status: 2
+strengthened: 1447
+inprobingsuccess: 2
+weakened: 258
+upper_bound: 65
+otfs_strengthened: 89
+subsumed: 1247
+shrunken_minimize: 40808
+ticks: 1.41119e+07
+reused: 364
+eliminations: 1
+V: 110
+variables: 7150
+inprobingphases: 5
+eager_subsumed: 1153
+eliminated: 19
+compacts: 1
+time_used: 0.332494
+recomputed_tiers: 12
+vars: 7150
+reduced: 8527
+transitive_rounds: 6
+decompositions: 7
+
+--- stderr ---
+

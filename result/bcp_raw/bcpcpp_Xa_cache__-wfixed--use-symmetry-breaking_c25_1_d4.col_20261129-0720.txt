@@ -1,0 +1,55 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/c25_1_d4.col 'Xa(cache)' -w fixed --use-symmetry-breaking
+exit: 0
+--- stdout ---
+optimality_proven: 1
+encoding_time: 0.00103648
+span: 8
+E: 134
+solver_seed: 0
+timed_out: 0
+total_solving_time: 0.0308164
+shrunken: 34974
+rephased: 2
+reductions: 6
+stable_phases_total: 1
+collections: 7
+conflicts: 5540
+eliminated: 134
+compacts: 1
+clauses: 1391
+shrunken_minimize: 1589
+reused: 223
+ticks: 1.05665e+06
+deduplications: 6
+variables_original: 700
+propagations: 184524
+congruence_rounds: 1
+decisions: 6377
+eliminations: 2
+lucky: 1
+time_used: 0.0318529
+reduced: 550
+recomputed_tiers: 9
+vars: 700
+V: 25
+variables: 325
+eager_subsumed: 2653
+inprobingphases: 2
+restart: 233
+transitive_rounds: 3
+decompositions: 3
+searches: 2
+backbone_phases: 4
+otfs_subsumed: 1
+status: 2
+strengthened: 193
+weakened: 690
+inprobingsuccess: 1
+upper_bound: 8
+subsumed: 2707
+otfs_strengthened: 34
+sweepings: 1
+probed: 3
+
+--- stderr ---
+

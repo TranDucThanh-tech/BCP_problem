@@ -1,0 +1,65 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM120a.col 1G -i -v y
+exit: 0
+--- stdout ---
+optimality_proven: 1
+E: 1434
+solver_seed: 0
+timed_out: 0
+total_solving_time: 253.114
+restored_clauses: 55
+encoding_time: 0.0626799
+restorations: 1
+otfs_subsumed: 21
+eliminated: 9
+span: 82
+ternary: 115
+ternary_htrs: 1181
+inprobingsuccess: 8
+weakened: 215
+vivifications: 87
+rephased: 84
+probed: 16384
+sweepings: 15
+restart: 125543
+V: 120
+variables: 13200
+inprobingphases: 135
+eager_subsumed: 271621
+compacts: 2
+clauses: 174420
+transitive_clauses: 919
+conflicts: 3.53226e+06
+collections: 140
+deduplications: 405
+variables_original: 13200
+propagations: 4.74018e+08
+congruence_rounds: 15
+shrunken: 3.36732e+07
+decisions: 5.41894e+06
+hbrs: 715558
+lucky: 5
+upper_bound: 110
+subsumed: 281356
+otfs_strengthened: 7372
+stable_phases_total: 43
+reductions: 138
+status: 2
+vivified: 26352
+strengthened: 172417
+deduplicated: 5
+ticks: 1.52172e+10
+shrunken_minimize: 2.73236e+07
+reused: 60663
+eliminations: 26
+time_used: 253.177
+recomputed_tiers: 72
+vars: 13200
+reduced: 3.03782e+06
+walk: 20
+transitive_rounds: 159
+decompositions: 143
+searches: 30
+backbone_phases: 270
+
+--- stderr ---
+

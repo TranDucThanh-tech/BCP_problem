@@ -16,6 +16,12 @@ class BCPSolver(ABC):
         self.graph = graph
         self.ub = ub
         self.lb = lb
+        # Callback tùy chọn on_improve(span, ends), benchmark gắn từ bên ngoài.
+        self.on_improve = None
+
+    def _notify_improve(self, span, ends):
+        if self.on_improve is not None:
+            self.on_improve(span, ends)
 
     @abstractmethod
     def run(self) -> SolveResult: ...

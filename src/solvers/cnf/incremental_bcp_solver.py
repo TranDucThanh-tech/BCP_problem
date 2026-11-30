@@ -8,13 +8,18 @@ from src.solvers.cnf.iterative_bcp_solver import IterativeBCPSolver
 
 @CnfSolverFactory.register("incremental")
 class IncrementalBCPSolver(IterativeBCPSolver):
+    """Encode một lần với span = UB, rồi giảm k bằng assumptions trên cùng một SAT solver."""
+
     def prepare(self):
+        self.solver = None                       # để close() an toàn nếu encode lỗi
         self.encoder = BCPEncoderFactory.create(
             self.encoder_name, BCPProblem(self.graph, self.ub))
         clauses = (self.encoder.encode_vertex_constraint()
                    + self.encoder.encode_distance_constraint()
                    + self.encoder.encode_bound_constraint())
         self.solver = Solver(name=self.sat_solver_name, bootstrap_with=clauses)
+        # CNF chỉ dựng một lần nên ghi thống kê ngay tại đây.
+        self.record_stats(self.solver, clauses)
 
     def solve_with_span_at_most(self, k):
         assumptions = self.encoder.span_assumptions(k)
@@ -26,3 +31,4 @@ class IncrementalBCPSolver(IterativeBCPSolver):
         solver = getattr(self, "solver", None)
         if solver is not None:
             solver.delete()
+            self.solver = None

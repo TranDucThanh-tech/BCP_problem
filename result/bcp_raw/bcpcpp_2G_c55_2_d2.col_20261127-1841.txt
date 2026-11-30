@@ -1,0 +1,38 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/c55_2_d2.col 2G
+exit: 0
+--- stdout ---
+optimality_proven: 1
+clauses: 3437
+conflicts: 588
+collections: 1
+searches: 4
+variables_original: 3300
+propagations: 21448
+shrunken: 448
+encoding_time: 0.0057067
+decisions: 772
+lucky: 1
+upper_bound: 9
+otfs_strengthened: 73
+subsumed: 117
+reductions: 1
+ticks: 149526
+shrunken_minimize: 37
+reused: 19
+span: 7
+restart: 34
+strengthened: 73
+status: 2
+time_used: 0.00964213
+vars: 3300
+reduced: 2
+timed_out: 0
+total_solving_time: 0.00393543
+solver_seed: 0
+eager_subsumed: 117
+variables: 660
+V: 55
+E: 362
+
+--- stderr ---
+

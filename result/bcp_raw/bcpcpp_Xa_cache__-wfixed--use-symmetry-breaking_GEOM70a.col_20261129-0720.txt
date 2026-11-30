@@ -1,0 +1,65 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM70a.col 'Xa(cache)' -w fixed --use-symmetry-breaking
+exit: 0
+--- stdout ---
+optimality_proven: 1
+encoding_time: 0.571383
+E: 459
+solver_seed: 0
+timed_out: 0
+total_solving_time: 3.06897
+eliminations: 6
+compacts: 2
+eliminated: 14639
+sweep_eq: 2
+sweep_units: 1
+span: 61
+ternary: 1
+ternary_htrs: 6224
+vivifications: 1
+rephased: 13
+sweepings: 5
+probed: 3
+backbone_phases: 36
+congruent: 1998
+searches: 14
+deduplications: 54
+propagations: 1.96402e+07
+variables_original: 312580
+congruence_rounds: 8
+restart: 1974
+V: 70
+variables: 19927
+inprobingphases: 18
+eager_subsumed: 22291
+shrunken: 375758
+decisions: 101265
+conflicts: 73173
+collections: 33
+clauses: 126019
+transitive_clauses: 5181
+upper_bound: 73
+subsumed: 42844
+otfs_strengthened: 1039
+stable_phases_total: 5
+reductions: 31
+status: 2
+vivified: 390
+strengthened: 52630
+otfs_subsumed: 22
+lucky: 1
+deduplicated: 4002
+ticks: 1.26085e+08
+shrunken_minimize: 93678
+reused: 1680
+time_used: 3.64035
+recomputed_tiers: 15
+vars: 312580
+reduced: 24343
+weakened: 51184
+inprobingsuccess: 4
+walk: 2
+transitive_rounds: 21
+decompositions: 28
+
+--- stderr ---
+

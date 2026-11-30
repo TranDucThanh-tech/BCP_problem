@@ -1,0 +1,39 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/c55_2_d2.col 1G --use-symmetry-breaking
+exit: 0
+--- stdout ---
+optimality_proven: 1
+encoding_time: 0.00362535
+restart: 25
+clauses: 2503
+conflicts: 674
+collections: 1
+searches: 4
+variables_original: 1650
+propagations: 9715
+shrunken: 489
+decisions: 809
+lucky: 2
+subsumed: 87
+upper_bound: 9
+otfs_strengthened: 120
+reductions: 1
+status: 2
+strengthened: 120
+otfs_subsumed: 1
+ticks: 108483
+shrunken_minimize: 33
+reused: 12
+span: 7
+time_used: 0.00636598
+vars: 1650
+reduced: 1
+timed_out: 0
+total_solving_time: 0.00274063
+solver_seed: 0
+eager_subsumed: 85
+variables: 330
+V: 55
+E: 362
+
+--- stderr ---
+

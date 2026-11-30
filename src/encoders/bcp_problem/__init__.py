@@ -8,7 +8,7 @@ from .bcp_ladder_encoder import BCPLadderEncoder
 from .bcp_sequential_counter_encoder import BCPSequentialCounterEncoder
 from .bcp_ladder_2_encoder import BCPLadder2Encoder
 from .bcp_order_encoder import BCPOrderEncoder
-
+from .bcp_staircase_with_aux_vars import BCPStaircaseWithAuxVarsEncoder
 __all__ = [
     "BCPEncoder",
     "BCPEncoderFactory",
@@ -18,4 +18,6 @@ __all__ = [
     "BCPLadder2Encoder",
     "BCPOrderEncoder",
     "BCPOrderDirEncoder",
+    "BCPLadderWithAuxVarsEncoder",
+    "BCPStaircaseWithAuxVarsEncoder",
 ]

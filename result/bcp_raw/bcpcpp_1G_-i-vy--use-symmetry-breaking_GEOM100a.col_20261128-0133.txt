@@ -1,0 +1,65 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM100a.col 1G -i -v y --use-symmetry-breaking
+exit: 0
+--- stdout ---
+optimality_proven: 1
+E: 992
+solver_seed: 0
+timed_out: 0
+total_solving_time: 113.622
+incremental_decay: 1
+otfs_subsumed: 7
+hbrs: 217711
+span: 66
+ternary: 84
+ternary_htrs: 1775
+vivifications: 65
+restored_clauses: 158
+encoding_time: 0.0384011
+restorations: 6
+eliminated: 11
+eliminations: 23
+inprobingsuccess: 9
+weakened: 319
+transitive_clauses: 1949
+clauses: 103165
+conflicts: 1.68265e+06
+collections: 107
+deduplications: 303
+variables_original: 9200
+propagations: 3.41041e+08
+congruence_rounds: 13
+decisions: 2.67829e+06
+shrunken: 1.55565e+07
+compacts: 2
+sweepings: 13
+probed: 8872
+upper_bound: 92
+subsumed: 117091
+otfs_strengthened: 3116
+status: 2
+vivified: 18588
+strengthened: 110597
+restart: 69086
+V: 100
+variables: 9200
+eager_subsumed: 110391
+inprobingphases: 101
+deduplicated: 3
+ticks: 6.57317e+09
+shrunken_minimize: 1.44382e+07
+reused: 33019
+reductions: 105
+stable_phases_total: 42
+time_used: 113.66
+recomputed_tiers: 77
+vars: 9200
+reduced: 1.42477e+06
+walk: 11
+transitive_rounds: 122
+decompositions: 111
+searches: 28
+backbone_phases: 202
+rephased: 58
+
+--- stderr ---
+

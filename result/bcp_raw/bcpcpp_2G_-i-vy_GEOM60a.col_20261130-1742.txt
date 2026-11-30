@@ -1,0 +1,60 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM60a.col 2G -i -v y
+exit: 0
+--- stdout ---
+optimality_proven: 1
+span: 50
+E: 339
+solver_seed: 0
+timed_out: 0
+total_solving_time: 0.291532
+restored_clauses: 25
+encoding_time: 0.0116722
+restorations: 1
+otfs_subsumed: 1
+rephased: 4
+probed: 1
+sweepings: 2
+inprobingsuccess: 2
+weakened: 9072
+restart: 775
+stable_phases_total: 3
+reductions: 9
+clauses: 36618
+transitive_clauses: 49
+conflicts: 13443
+collections: 11
+deduplications: 15
+variables_original: 7440
+propagations: 1.69107e+06
+congruence_rounds: 2
+shrunken: 59239
+decisions: 32147
+hbrs: 4
+lucky: 4
+status: 2
+strengthened: 1294
+deduplicated: 1
+shrunken_minimize: 35237
+ticks: 1.25463e+07
+reused: 247
+eliminations: 2
+V: 60
+variables: 7440
+inprobingphases: 5
+eager_subsumed: 1289
+eliminated: 2896
+compacts: 2
+upper_bound: 62
+subsumed: 1432
+otfs_strengthened: 77
+time_used: 0.303204
+recomputed_tiers: 13
+vars: 7440
+reduced: 4674
+transitive_rounds: 6
+decompositions: 7
+searches: 14
+backbone_phases: 10
+
+--- stderr ---
+

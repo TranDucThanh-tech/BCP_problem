@@ -18,6 +18,7 @@ class PlainBCPSolver(IterativeBCPSolver):
                    + encoder.encode_distance_constraint()
                    + encoder.encode_bound_constraint())
         with Solver(name=self.sat_solver_name, bootstrap_with=clauses) as solver:
+            self.record_stats(solver, clauses)
             if not solver.solve():
                 return None
             return encoder.decode_ends({l for l in solver.get_model() if l > 0})

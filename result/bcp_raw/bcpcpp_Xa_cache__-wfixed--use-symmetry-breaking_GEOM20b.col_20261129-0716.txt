@@ -1,0 +1,30 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM20b.col 'Xa(cache)' -w fixed --use-symmetry-breaking
+exit: 0
+--- stdout ---
+timed_out: 0
+span: 13
+status: 2
+E: 32
+V: 20
+solver_seed: 0
+variables: 715
+vars: 5367
+otfs_strengthened: 2
+lucky: 4
+decisions: 59
+encoding_time: 0.00572887
+upper_bound: 17
+shrunken: 2
+time_used: 0.00700458
+optimality_proven: 1
+propagations: 2297
+variables_original: 5367
+searches: 6
+ticks: 64931
+conflicts: 16
+clauses: 2498
+strengthened: 2
+total_solving_time: 0.00127571
+
+--- stderr ---
+

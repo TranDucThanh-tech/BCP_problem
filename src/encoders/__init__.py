@@ -1,10 +1,14 @@
 """Constraint encoders for BCP and cardinality problems."""
 
+
 from .bcp_problem import (
     BCPEncoder,
     BCPEncoderFactory,
     BCPOrderEncoder,
     BCPSequentialCounterEncoder,
+    BCPLadderEncoder,
+    BCPLadder2Encoder,
+    BCPStaircaseWithAuxVarsEncoder
 )
 from .cardinality import (
     CardinalityEncoder,
@@ -22,4 +26,7 @@ __all__ = [
     "OrderEncoder",
     "PairwiseEncoder",
     "SequentialCounterEncoder",
+    "BCPLadderEncoder",
+    "BCPLadder2Encoder",
+    "BCPStaircaseWithAuxVarsEncoder"
 ]

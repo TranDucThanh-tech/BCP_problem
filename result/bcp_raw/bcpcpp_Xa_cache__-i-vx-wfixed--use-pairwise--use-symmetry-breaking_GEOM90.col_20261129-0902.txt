@@ -1,0 +1,52 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM90.col 'Xa(cache)' -i -v x -w fixed --use-pairwise --use-symmetry-breaking
+exit: 0
+--- stdout ---
+optimality_proven: 1
+encoding_time: 0.0401893
+span: 46
+E: 441
+solver_seed: 0
+timed_out: 0
+total_solving_time: 0.240217
+rephased: 2
+probed: 1
+otfs_subsumed: 1
+status: 2
+strengthened: 68
+stable_phases_total: 1
+reductions: 5
+clauses: 116487
+transitive_clauses: 186
+conflicts: 4532
+collections: 6
+backbone_phases: 2
+searches: 11
+deduplications: 3
+variables_original: 20657
+propagations: 1.73119e+06
+congruence_rounds: 1
+shrunken: 15205
+decisions: 11464
+lucky: 4
+shrunken_minimize: 2565
+ticks: 8.70792e+06
+reused: 41
+compacts: 1
+restart: 69
+V: 90
+variables: 20657
+eager_subsumed: 1172
+inprobingphases: 1
+upper_bound: 55
+subsumed: 1174
+otfs_strengthened: 68
+time_used: 0.280406
+vars: 20657
+reduced: 278
+weakened: 18
+inprobingsuccess: 1
+transitive_rounds: 1
+decompositions: 2
+
+--- stderr ---
+
