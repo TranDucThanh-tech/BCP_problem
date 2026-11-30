@@ -64,3 +64,8 @@ class BCPEncoder(ABC):
             "variables": self.num_variables(),
             "clauses": self.num_clauses(),
         }
+
+    @property
+    def supports_domain_reduction(self) -> bool:
+        """Cho biết encoder có hỗ trợ nhận mệnh đề đơn thu hẹp miền trực tiếp không."""
+        return False

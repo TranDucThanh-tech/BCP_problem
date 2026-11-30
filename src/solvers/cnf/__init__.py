@@ -6,6 +6,7 @@ from .cnf_solver_factory import CnfSolverFactory
 from .iterative_bcp_solver import IterativeBCPSolver
 from .incremental_bcp_solver import IncrementalBCPSolver
 from .plain_bcp_solver import PlainBCPSolver
+from .phase2_bcp_solver import Phase2BCPSolver
 
 __all__ = [
     "CnfBCPSolver",
@@ -14,4 +15,5 @@ __all__ = [
     "IterativeBCPSolver",
     "IncrementalBCPSolver",
     "PlainBCPSolver",
+    "Phase2BCPSolver",
 ]

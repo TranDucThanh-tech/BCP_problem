@@ -1,0 +1,83 @@
+version: 1
+
+mode: manual
+
+preprocessing:
+  enabled: true
+
+  static:
+    normalize_graph: true
+    handle_duplicate_edges: true
+    remove_isolated_vertices: true
+    connected_components: true
+
+  k_dependent:
+    feasibility_checks: true
+    domain_propagation: true
+
+variable_reduction:
+  enabled: true
+  strategy: domain_based
+
+bounds:
+  lower_bound:
+    edge_based: true
+
+    clique:
+      enabled: true
+      strategy: greedy
+      time_limit_seconds: 10
+
+  upper_bound:
+    greedy:
+      enabled: true
+      orderings:
+        - degree_desc
+        - max_incident_weight_desc
+        - weighted_degree_desc
+
+    bcp_specific_greedy:
+      enabled: true
+      strategies:
+        - weighted_degree
+        - max_incident_weight
+        - domain_size
+
+    local_search:
+      enabled: true
+      time_limit_seconds: 30
+      max_iterations: 10000
+
+    initial_solution:
+      enabled: true
+      selection: best
+
+search:
+  strategy: binary
+  lower_bound: auto
+  upper_bound: auto
+
+  binary:
+    enabled: true
+
+  bottom_up:
+    enabled: false
+
+  galloping:
+    enabled: false
+    expansion_factor: 2
+
+solver:
+  encoder: order_2
+  backend: sat
+  sat_solver: cadical153
+  symmetry_breaking: true
+
+  timeout_seconds: 300
+
+benchmark:
+  enabled: true
+  collect_solver_statistics: true
+  collect_phase_timings: true
+  validate_all_solutions: true
+  output_directory: results/phase2

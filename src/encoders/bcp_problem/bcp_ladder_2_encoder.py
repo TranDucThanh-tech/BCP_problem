@@ -45,6 +45,11 @@ class BCPLadder2Encoder(BCPEncoder):
         }
         self._tag = {vid: tuple(keys) for vid, keys in self._keys.items()}
 
+    @property
+    def supports_domain_reduction(self) -> bool:
+        return True
+
+
     # ------------------------------------------------------------------ vertices
     def encode_vertex_constraint(self) -> list[list[int]]:
         """Exactly-one trên X_{v,1..span} (OrderEncoder) và biến chọn span L_k -> ¬G_{v,k+1}."""

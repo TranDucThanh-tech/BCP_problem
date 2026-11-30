@@ -1,0 +1,7 @@
+experiment,instance,degree_desc_span,degree_desc_time,degree_desc_valid,max_incident_weight_desc_span,max_incident_weight_desc_time,max_incident_weight_desc_valid,weighted_degree_desc_span,weighted_degree_desc_time,weighted_degree_desc_valid,bcp_domain_size_span,bcp_domain_size_time,bcp_domain_size_valid
+Exp4_5_GreedyOrderings,c21_1_d1.col,8,0.00011,True,8,0.00011,True,8,0.00011,True,8,0.00023,True
+Exp4_5_GreedyOrderings,c21_2_d1.col,13,9e-05,True,13,9e-05,True,11,9e-05,True,12,0.00021,True
+Exp4_5_GreedyOrderings,c21_3_d1.col,8,9e-05,True,8,9e-05,True,8,0.0001,True,8,0.00022,True
+Exp4_5_GreedyOrderings,GEOM20.col,25,3e-05,True,25,3e-05,True,23,3e-05,True,25,0.00029,True
+Exp4_5_GreedyOrderings,GEOM20a.col,29,5e-05,True,30,5e-05,True,27,7e-05,True,27,0.00023,True
+Exp4_5_GreedyOrderings,GEOM30.col,34,6e-05,True,34,0.00011,True,36,6e-05,True,34,0.00025,True
