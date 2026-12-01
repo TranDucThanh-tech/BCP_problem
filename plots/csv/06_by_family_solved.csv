@@ -1,6 +1,6 @@
-﻿family,C++ Xa-cache-i-vx-wfixed-pw-sym,C++ 1G-i-vy,C++ 1G-i-vy-sym,C++ 2G-i-vy,C++ 2G-i-vy-sym,C++ Xa-cache-wfixed-pw-sym,C++ 1G-sym,C++ 2G-sym,ladder [incremental],ladder_2 [incremental],ladder_2_sb [incremental],ladder_sb [incremental],order [incremental],order_2 [incremental],sequential_counter [incremental],staircase_aux [incremental],ladder [plain],ladder_2 [plain],ladder_sb [plain],order [plain],order_2 [plain],order_sb [plain],sequential_counter [plain],staircase_aux [plain]
-GEOM,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11
-GEOMa,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11
-GEOMb,10,10,10,10,10,11,11,11,11,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11
-c,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20
-(tổng),52,52,52,52,52,53,53,53,53,52,52,52,52,52,52,52,53,53,53,53,53,53,53,53
+﻿family,C++ Xa-cache-i-vx-wfixed-pw-sym,C++ 1G-i-vy,C++ 1G-i-vy-sym,C++ 2G-i-vy,C++ 2G-i-vy-sym,C++ Xa-cache-wfixed-pw-sym,C++ 1G,C++ 1G-sym,C++ 2G,C++ 2G-sym,ladder [incremental],ladder_2 [incremental],ladder_2_sb [incremental],ladder_sb [incremental],order [incremental],order_2 [incremental],order_2_sb [incremental],order_sb [incremental],sequential_counter [incremental],staircase_aux [incremental],ladder [plain],ladder_2 [plain],ladder_sb [plain],order [plain],order_2 [plain],order_sb [plain],sequential_counter [plain],staircase_aux [plain]
+GEOM,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11
+GEOMa,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11
+GEOMb,10,10,10,10,10,11,11,11,11,11,11,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11
+c,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20
+(tổng),52,52,52,52,52,53,53,53,53,53,53,52,52,52,52,52,52,52,52,52,53,53,53,53,53,53,53,53

@@ -1,0 +1,49 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/c25_1_d3.col 1G
+exit: 0
+--- stdout ---
+optimality_proven: 1
+encoding_time: 0.00108689
+span: 8
+E: 134
+solver_seed: 0
+timed_out: 0
+total_solving_time: 0.0102605
+sweepings: 1
+probed: 1
+collections: 3
+conflicts: 2083
+status: 2
+strengthened: 321
+otfs_subsumed: 4
+deduplications: 3
+clauses: 1113
+variables_original: 375
+propagations: 25572
+congruence_rounds: 1
+decisions: 2528
+lucky: 1
+restart: 43
+V: 25
+variables: 175
+inprobingphases: 1
+eager_subsumed: 329
+transitive_rounds: 1
+decompositions: 1
+searches: 2
+backbone_phases: 2
+time_used: 0.0113474
+vars: 375
+reduced: 73
+rephased: 1
+ticks: 270720
+shrunken_minimize: 95
+reused: 26
+reductions: 3
+stable_phases_total: 1
+shrunken: 1475
+upper_bound: 8
+otfs_strengthened: 321
+subsumed: 337
+
+--- stderr ---
+

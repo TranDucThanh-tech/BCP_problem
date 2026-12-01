@@ -1,0 +1,54 @@
+cmd: /home/ola-a-thomson/Documents/BCP_problem/src/bcp-repo/build/bcp /home/ola-a-thomson/Documents/BCP_problem/data/GEOM90.col 1G
+exit: 0
+--- stdout ---
+optimality_proven: 1
+encoding_time: 0.081063
+span: 46
+E: 441
+solver_seed: 0
+timed_out: 0
+total_solving_time: 0.101397
+sweepings: 1
+probed: 1
+otfs_subsumed: 1
+congruence_rounds: 1
+decompositions: 3
+transitive_rounds: 2
+clauses: 23895
+transitive_clauses: 11
+collections: 7
+backbone_phases: 4
+searches: 11
+deduplications: 6
+variables_original: 49500
+propagations: 568310
+shrunken: 29939
+decisions: 17059
+lucky: 5
+upper_bound: 55
+subsumed: 643
+otfs_strengthened: 56
+status: 2
+strengthened: 56
+reductions: 7
+stable_phases_total: 3
+shrunken_minimize: 16367
+ticks: 5.0723e+06
+reused: 127
+rephased: 3
+restart: 423
+V: 90
+variables: 4050
+eager_subsumed: 641
+inprobingphases: 2
+time_used: 0.18246
+vars: 49500
+recomputed_tiers: 4
+reduced: 754
+conflicts: 6653
+backbone_units: 1
+weakened: 10
+inprobingsuccess: 1
+
+--- stderr ---
+

@@ -443,6 +443,7 @@ def table_png(df, path, title, better=None, row_hl=None, mask=None, max_rows=75)
 # ----------------------------------------------------------------------------
 SUM_BETTER = {"solved": "max", "timeouts": "min", "solved_pct": "max", "PAR2_mean": "min",
               "SGM_s": "min", "SGM_solved_s": "min", "mean_s": "min", "median_s": "min",
+              "sum_solved_s": "min", "sum_total_s": "min", "sum_par2_s": "min",
               "avg_vars": "min", "avg_clauses": "min"}
 
 
@@ -460,9 +461,11 @@ def summary_table(d, configs):
             mean_s=g["wall_eff"].mean(), median_s=g["wall_eff"].median(),
             max_solved_s=s["wall"].max() if len(s) else np.nan,
             sum_solved_s=s["wall"].sum(),
+            sum_total_s=g["wall_eff"].sum(),     # timeout tính = TL
+            sum_par2_s=g["par2"].sum(),          # timeout tính = 2*TL
             avg_vars=g["vars"].mean(), avg_clauses=g["clauses"].mean())
     cols = ["n_inst", "solved", "timeouts", "solved_pct", "PAR2_mean", "SGM_s", "SGM_solved_s", "mean_s",
-            "median_s", "max_solved_s", "sum_solved_s", "avg_vars", "avg_clauses"]
+            "median_s", "max_solved_s", "sum_solved_s", "sum_total_s", "sum_par2_s", "avg_vars", "avg_clauses"]
     if not rows:
         t = pd.DataFrame(columns=cols)
         t.index.name = "config"
@@ -872,6 +875,47 @@ def main():
         q.index.name = "config"
         out.add("26_time_distribution", "Phân phối thời gian (timeout tính = TL)", q, {"mean": "min", "50%": "min", "75%": "min", "90%": "min"})
 
+    with section("27 tổng thời gian giải"):
+        # ---------------------------------------------------------------- 27 tổng thời gian giải
+        # 27a: tổng thời gian theo họ (timeout tính = TL)
+        fam_sum = df.pivot_table(index="family", columns="label", values="wall_eff", aggfunc="sum").reindex(columns=configs)
+        fam_sum.loc["(tổng)"] = fam_sum.sum()
+        fam_sum.index.name = "family"
+        out.add("27a_total_time_by_family", f"Tổng thời gian (s) theo họ instance (timeout tính = {TL}s)",
+                fam_sum, hl=(configs, "min"))
+
+        # 27b: tổng thời gian chỉ tính instance giải được
+        fam_sum_s = df[df.solved].pivot_table(index="family", columns="label", values="wall", aggfunc="sum").reindex(columns=configs)
+        fam_sum_s.loc["(tổng)"] = fam_sum_s.sum()
+        fam_sum_s.index.name = "family"
+        out.add("27b_solved_time_by_family", "Tổng thời gian (s) chỉ của các instance giải được, theo họ",
+                fam_sum_s, hl=(configs, "min"))
+
+        # 27c: tổng thời gian họ GEOM theo V
+        gg = df[df.instance.isin(geom_inst)]
+        byV_sum = gg.pivot_table(index="V", columns="label", values="wall_eff", aggfunc="sum").reindex(columns=configs)
+        byV_sum.index = byV_sum.index.astype(int)
+        byV_sum.index.name = "V"
+        out.add("27c_total_time_by_V_GEOM", f"Tổng thời gian (s) họ GEOM theo V (timeout tính = {TL}s)",
+                byV_sum, hl=(configs, "min"))
+
+        # 27d: so sánh công bằng - chỉ các instance mà MỌI cấu hình đều giải tối ưu
+        all_solved = list(S.index[S.all(axis=1) & P.notna().all(axis=1)])
+        if all_solved:
+            tt = pd.DataFrame({
+                "n_inst_all_solved": len(all_solved),
+                "total_s": P.loc[all_solved].sum(),
+                "total_h": P.loc[all_solved].sum() / 3600,
+                "mean_s": P.loc[all_solved].mean(),
+                "max_s": P.loc[all_solved].max(),
+            }).reindex(configs)
+            tt["vs_best_x"] = tt["total_s"] / tt["total_s"].min()
+            tt = tt.sort_values("total_s")
+            tt.index.name = "config"
+            out.add("27d_total_time_all_solved", f"Tổng thời gian trên {len(all_solved)} instance mà mọi cấu hình đều giải được "
+                    "(so sánh công bằng); vs_best_x = gấp bao nhiêu lần cấu hình nhanh nhất",
+                    tt, {"total_s": "min", "total_h": "min", "mean_s": "min", "max_s": "min", "vs_best_x": "min"})
+
     with section("ĐỒ THỊ cactus"):
         # ---------------------------------------------------------------- ĐỒ THỊ cactus
         def cactus(cfgs, title, name, sub=None):
@@ -931,6 +975,23 @@ def main():
             for i, v in enumerate(s.values):
                 ax.text(v, i, f" {fmt(float(v))}", va="center", fontsize=7)
         out.fig(fig, "bar_summary")
+
+    with section("bar tổng thời gian"):
+        # bar tổng thời gian: giải được + phạt timeout
+        s = summ_all[["sum_solved_s", "timeouts"]].copy()
+        s["timeout_penalty_s"] = s["timeouts"] * TL
+        s["total"] = s["sum_solved_s"] + s["timeout_penalty_s"]
+        s = s.sort_values("total", ascending=False)
+        fig, ax = plt.subplots(figsize=(10, max(4, 0.4 * n_cfg + 1.5)))
+        ax.barh(s.index, s["sum_solved_s"], color="#4a7fb5", label="thời gian các instance giải được")
+        ax.barh(s.index, s["timeout_penalty_s"], left=s["sum_solved_s"], color="#e07b7b",
+                label=f"timeout × {TL}s")
+        for i, v in enumerate(s["total"].values):
+            ax.text(v, i, f" {fmt(float(v))}", va="center", fontsize=7)
+        ax.set_xlabel("Tổng thời gian (s)")
+        ax.set_title("Tổng thời gian giải (giải được + phạt timeout)")
+        ax.legend(fontsize=8)
+        out.fig(fig, "bar_total_time")
 
     with section("boxplot"):
         # boxplot
@@ -1098,7 +1159,8 @@ def main():
         print(f"  - Bảng PNG       : tables_png/ | CSV: csv/ | Đồ thị: charts/")
         print("\n=== TÓM TẮT (01_summary_all) ===")
         with pd.option_context("display.width", 200, "display.max_columns", 30):
-            print(summ_all[["n_inst", "solved", "timeouts", "PAR2_mean", "SGM_s", "median_s"]].round(3))
+            print(summ_all[["n_inst", "solved", "timeouts", "PAR2_mean", "SGM_s", "median_s",
+                            "sum_solved_s", "sum_total_s"]].round(3))
 
 
     if FAILED:

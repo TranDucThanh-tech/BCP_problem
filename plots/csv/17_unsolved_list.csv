@@ -5,7 +5,9 @@ C++ 1G-i-vy-sym,1,GEOM120b.col
 C++ 2G-i-vy,1,GEOM120b.col
 C++ 2G-i-vy-sym,1,GEOM120b.col
 C++ Xa-cache-wfixed-pw-sym,0,
+C++ 1G,0,
 C++ 1G-sym,0,
+C++ 2G,0,
 C++ 2G-sym,0,
 ladder [incremental],0,
 ladder_2 [incremental],1,GEOM120b.col
@@ -13,6 +15,8 @@ ladder_2_sb [incremental],1,GEOM120b.col
 ladder_sb [incremental],1,GEOM120b.col
 order [incremental],1,GEOM120b.col
 order_2 [incremental],1,GEOM120b.col
+order_2_sb [incremental],1,GEOM120b.col
+order_sb [incremental],1,GEOM120b.col
 sequential_counter [incremental],1,GEOM120b.col
 staircase_aux [incremental],1,GEOM120b.col
 ladder [plain],0,
