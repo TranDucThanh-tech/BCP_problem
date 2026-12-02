@@ -18,6 +18,7 @@ order_2 [incremental],1,GEOM120b.col
 order_2_sb [incremental],1,GEOM120b.col
 order_sb [incremental],1,GEOM120b.col
 sequential_counter [incremental],1,GEOM120b.col
+sequential_counter_sb [incremental],1,GEOM120b.col
 staircase_aux [incremental],1,GEOM120b.col
 ladder [plain],0,
 ladder_2 [plain],0,
@@ -26,4 +27,5 @@ order [plain],0,
 order_2 [plain],0,
 order_sb [plain],0,
 sequential_counter [plain],0,
+sequential_counter_sb [plain],0,
 staircase_aux [plain],0,

@@ -607,8 +607,8 @@ def main():
                     return c
         return None
 
-    ref = resolve(a.ref, ("ladder_2", "incremental")) or summ_all.index[0]
-    base = resolve(a.baseline, ("order_2", "plain")) or summ_all.index[-1]
+    ref = resolve(a.ref, ("ladder", "incremental")) or summ_all.index[0]
+    base = resolve(a.baseline, ("order", "plain")) or summ_all.index[-1]
     if base == ref:
         base = [c for c in summ_all.index if c != ref][-1] if n_cfg > 1 else ref
     print(f"ref = {ref} | baseline = {base}")
